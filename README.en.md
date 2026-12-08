@@ -6,13 +6,13 @@
 
 The last cable car is leaving. Guide Goldie, Bailey and Boss through three rainy stations with one recording chip. Goldie’s swipe can knock a teammate off a ledge or launch a braced teammate across a broken bridge. Switch between all three cats in solo play, or split up with one or two friends to work the plates and levers. The game interface is in Simplified Chinese.
 
-**[Play online](https://game.aitill.icu/)** · [Download the complete game and play offline](https://github.com/boomkalakasha/rainline-station/releases/latest/download/Rainline-Station.html) · [Game file in this source revision](index.html)
+**[Download the complete game and play offline](https://github.com/boomkalakasha/rainline-station/releases/latest/download/Rainline-Station.html)** · [View the GitHub Release](https://github.com/boomkalakasha/rainline-station/releases/latest)
 
 ![Goldie in a gold collar, Bailey in sunglasses and Boss in headphones at the station after dark](assets/cover.jpg)
 
 ## Cross your first bridge
 
-1. Choose **Play online** above, or download the complete HTML and open it in desktop Chrome or Edge. The offline file includes all three stations, artwork and sound.
+1. Download `Rainline-Station.html` above and open it in desktop Chrome or Edge. It contains all three stations, artwork and sound for solo play.
 2. Click **开始行动** (start), then **进入站台** (enter the platform). Press **3** to switch to Boss, the cat with headphones. Boss already faces Goldie. Tap **K** to brace.
 3. Press **1** to switch back to Goldie, then tap **J**. Boss lands on the brass plate across the gap and lowers the bridge. Get the whole crew and the chip to the ticket gate.
 
@@ -31,7 +31,7 @@ Touch controls use a landscape layout. In solo play, tap a portrait to switch ca
 
 ## Private rooms
 
-Start the room service below and open its game page. Choose **好友房间** (friends), pick a starting checkpoint, create a room and send your friends **the same game URL and the seven-character invitation code**. Each guest takes a cat at a safe foothold. Two players share the journey with one AI partner. With three players, each controls one cat. **Only the room host can give orders to an unclaimed AI cat.**
+[Start the room service](#install-and-download) and open the game page it serves. Choose **好友房间** (friends), pick a starting checkpoint, create a room and send your friends **the same game URL and the seven-character invitation code**. Each guest takes a cat at a safe foothold. Two players share the journey with one AI partner. With three players, each controls one cat. **Only the room host can give orders to an unclaimed AI cat.**
 
 Choose **队伍 / 挑战** (team / challenge) to invite another human. They have 20 seconds to accept or decline. The challenged player chooses the opening game, then the previous loser chooses the next. In rock-paper-scissors, each side secretly locks a hand. On the 9×9 board, connect five stones horizontally, vertically or diagonally. A draw replays the same game. The first to win two rounds takes the match. Both contestants and their chip stay in the cooperative world while the third player moves or watches.
 

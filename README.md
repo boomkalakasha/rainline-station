@@ -6,13 +6,13 @@
 
 末班缆车就要开了。Goldie、Bailey 和 Boss 要带着一枚录音芯片穿过三个雨夜站台。Goldie 一爪能把队友打下站台，也能把准备好接招的 Boss 送过断桥。你可以独自切换三只猫，也可以和一两位朋友分头踩踏板、拉闸、赶车。
 
-**[在线开玩](https://game.aitill.icu/)** · [下载完整游戏，离线开玩](https://github.com/boomkalakasha/rainline-station/releases/latest/download/Rainline-Station.html) · [当前源码中的游戏文件](index.html)
+**[下载完整游戏，离线开玩](https://github.com/boomkalakasha/rainline-station/releases/latest/download/Rainline-Station.html)** · [查看 GitHub Release](https://github.com/boomkalakasha/rainline-station/releases/latest)
 
 ![雨夜站台上的三只猫，Goldie 戴着项圈，Bailey 戴着墨镜，Boss 戴着耳机](assets/cover.jpg)
 
 ## 第一次过桥
 
-1. 点上方「在线开玩」，或下载完整 HTML 后用桌面 Chrome 或 Edge 打开。离线文件包含三站、画面和音效。
+1. 下载上面的 `Rainline-Station.html`，用桌面 Chrome 或 Edge 打开。单人游戏的三站、画面和音效都在这个文件里。
 2. 点击「开始行动」，再点「进入站台」。按 **3** 切到戴耳机的 Boss，它开场面向 Goldie。按 **K** 让它站稳接招。
 3. 按 **1** 切回 Goldie，轻按 **J**。看见 Boss 落上对岸的黄铜踏板、断桥放下，就完成了第一棒。接下来让三只猫带着芯片一起抵达检票口。
 
@@ -31,7 +31,7 @@
 
 ## 好友房间
 
-先按下文启动房间服务，再打开它提供的游戏网页。点「好友房间」，选择建房起点，创建房间，把**同一个游戏网址和七位邀请码**发给朋友。对方输入邀请码后，在安全落脚点接过一只猫。两人带一只 AI，三人各控一只。**只有房主可以给空闲 AI 下指令。**
+先按[安装与制品](#安装与制品)启动房间服务，再打开它提供的游戏网页。点「好友房间」，选择建房起点，创建房间，把**同一个游戏网址和七位邀请码**发给朋友。对方输入邀请码后，在安全落脚点接过一只猫。两人带一只 AI，三人各控一只。**只有房主可以给空闲 AI 下指令。**
 
 打开「队伍 / 挑战」邀请一位真人队友。对方有 20 秒接受或拒绝。接受后，由被挑战者选首局项目，上一局的败者选下一项。猜拳时双方暗中锁定手势，五子棋在 9×9 棋盘上横、竖或斜向连五即可赢一局。平局用同一项目重打，先赢两局结束整场。两只参赛猫及随身芯片留在站台，第三位队友仍可行动或旁观。
 
