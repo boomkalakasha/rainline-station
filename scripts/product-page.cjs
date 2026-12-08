@@ -5,6 +5,7 @@ const path = require('node:path');
 const repository = 'https://github.com/boomkalakasha/rainline-station';
 const logo = 'assets/brand/boomkalakasha/watermark-auto.svg';
 const requiredImages = [logo, 'assets/cover.jpg', 'docs/game/station-relay.png', 'docs/game/duel-board.png'];
+const online = 'https://game.aitill.icu/';
 const playable = repository + '/releases/latest/download/Rainline-Station.html';
 
 function linksAndImages(markdown) {
@@ -29,9 +30,12 @@ function checkPage(name, markdown, version, exists) {
   for (const image of requiredImages) {
     if (!images.get(image) || !exists(image)) errors.push(name+' missing visible image or alternative text: '+image);
   }
-  for (const link of [name==='README.md'?'README.en.md':'README.md',playable,repository+'/releases/latest',repository+'/releases']) {
+  for (const link of [name==='README.md'?'README.en.md':'README.md',online,playable,repository+'/releases/latest',repository+'/releases']) {
     if (!links.has(link)) errors.push(name+' missing link: '+link);
   }
+  const header=markdown.split(/^## /m)[0];
+  const entryLinks=[...linksAndImages(header).links];
+  if (entryLinks.indexOf(online)<0 || entryLinks.indexOf(online)>=entryLinks.indexOf(playable)) errors.push(name+' must offer online play before the offline download');
   for (const asset of ['Rainline-Station-v'+version+'.zip','Rainline-Rooms-v'+version+'-linux-amd64.tar','SHA256SUMS.txt']) {
     const tag=repository+'/releases/download/v'+version+'/';
     const latest=repository+'/releases/latest/download/';
@@ -53,7 +57,7 @@ function checkTree(root) {
       fs.readFileSync(path.join(root,left)).equals(fs.readFileSync(path.join(root,right)))) errors.push('gameplay screenshots must be distinct');
   return errors;
 }
-module.exports={checkPage,checkTree,logo,playable,requiredImages};
+module.exports={checkPage,checkTree,logo,online,playable,requiredImages};
 if(require.main===module){
  const errors=checkTree(path.resolve(__dirname,'..'));
  if(errors.length){console.error(errors.join('\n'));process.exitCode=1;}

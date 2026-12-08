@@ -6,13 +6,13 @@
 
 The last cable car is leaving. Guide Goldie, Bailey and Boss through three rainy stations with one recording chip. Goldie’s swipe can knock a teammate off a ledge or launch a braced teammate across a broken bridge. Switch between all three cats in solo play, or split up with one or two friends to work the plates and levers. The game interface is in Simplified Chinese.
 
-**[Download the complete game and play offline](https://github.com/boomkalakasha/rainline-station/releases/latest/download/Rainline-Station.html)** · [Game file in this source revision](index.html)
+**[Play online](https://game.aitill.icu/)** · [Download the complete game and play offline](https://github.com/boomkalakasha/rainline-station/releases/latest/download/Rainline-Station.html) · [Game file in this source revision](index.html)
 
 ![Goldie in a gold collar, Bailey in sunglasses and Boss in headphones at the station after dark](assets/cover.jpg)
 
 ## Cross your first bridge
 
-1. Download `Rainline-Station.html` above and open it in desktop Chrome or Edge. The file includes all three stations, graphics and sound.
+1. Choose **Play online** above, or download the complete HTML and open it in desktop Chrome or Edge. The offline file includes all three stations, artwork and sound.
 2. Click **开始行动** (start), then **进入站台** (enter the platform). Press **3** to switch to Boss, the cat with headphones. Boss already faces Goldie. Tap **K** to brace.
 3. Press **1** to switch back to Goldie, then tap **J**. Boss lands on the brass plate across the gap and lowers the bridge. Get the whole crew and the chip to the ticket gate.
 

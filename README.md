@@ -6,13 +6,13 @@
 
 末班缆车就要开了。Goldie、Bailey 和 Boss 要带着一枚录音芯片穿过三个雨夜站台。Goldie 一爪能把队友打下站台，也能把准备好接招的 Boss 送过断桥。你可以独自切换三只猫，也可以和一两位朋友分头踩踏板、拉闸、赶车。
 
-**[下载完整游戏，离线开玩](https://github.com/boomkalakasha/rainline-station/releases/latest/download/Rainline-Station.html)** · [当前源码中的游戏文件](index.html)
+**[在线开玩](https://game.aitill.icu/)** · [下载完整游戏，离线开玩](https://github.com/boomkalakasha/rainline-station/releases/latest/download/Rainline-Station.html) · [当前源码中的游戏文件](index.html)
 
 ![雨夜站台上的三只猫，Goldie 戴着项圈，Bailey 戴着墨镜，Boss 戴着耳机](assets/cover.jpg)
 
 ## 第一次过桥
 
-1. 下载上面的 `Rainline-Station.html`，用桌面 Chrome 或 Edge 打开。单人游戏的三站、音效和画面都在这个文件里。
+1. 点上方「在线开玩」，或下载完整 HTML 后用桌面 Chrome 或 Edge 打开。离线文件包含三站、画面和音效。
 2. 点击「开始行动」，再点「进入站台」。按 **3** 切到戴耳机的 Boss，它开场面向 Goldie。按 **K** 让它站稳接招。
 3. 按 **1** 切回 Goldie，轻按 **J**。看见 Boss 落上对岸的黄铜踏板、断桥放下，就完成了第一棒。接下来让三只猫带着芯片一起抵达检票口。
 

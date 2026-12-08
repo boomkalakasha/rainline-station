@@ -20,3 +20,5 @@ jobs:
       - run: npx --no-install playwright install --with-deps chromium
       - name: Open the downloaded offline game
         run: RAINLINE_URL="file://$RUNNER_TEMP/downloaded-game/Rainline-Station.html" node tests/interface.cjs
+      - name: Play the opening relay from the official game URL
+        run: node tests/play-entry.cjs
