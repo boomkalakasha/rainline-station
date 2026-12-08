@@ -9,17 +9,21 @@ const online = 'https://game.aitill.icu/';
 const playable = repository + '/releases/latest/download/Rainline-Station.html';
 
 function linksAndImages(markdown) {
-  const content = markdown.replace(/<!--[^]*?-->/g, '').replace(/^```[^]*?^```/gm, '').replace(/`[^`\n]*`/g, '');
   const links = new Set();
   const images = new Map();
-  for (const m of content.matchAll(/(!?)\[([^\]]*)\]\(([^\s)]+)(?:\s+"[^"]*")?\)/g)) {
-    if (m[1]) images.set(m[3].replace(/^\.\//, ''), m[2].trim());
-    else links.add(m[3]);
-  }
-  for (const m of content.matchAll(/<(img|a)\b([^>]+)>/gi)) {
-    const attrs = Object.fromEntries(Array.from(m[2].matchAll(/([\w-]+)\s*=\s*["']([^"']*)["']/g), a=>[a[1],a[2]]));
-    if (m[1].toLowerCase()==='img' && attrs.src) images.set(attrs.src.replace(/^\.\//,''),(attrs.alt||'').trim());
-    if (m[1].toLowerCase()==='a' && attrs.href) links.add(attrs.href);
+  // Each visible fragment is scanned separately. Text on either side of a comment or code
+  // sample cannot combine into a link that was absent from the document.
+  const hidden = /<!--[\s\S]*?(?:-->|(?![\s\S]))|^```[^]*?^```|`[^`\n]*`/gm;
+  for (const content of markdown.split(hidden)) {
+    for (const m of content.matchAll(/(!?)\[([^\]]*)\]\(([^\s)]+)(?:\s+"[^"]*")?\)/g)) {
+      if (m[1]) images.set(m[3].replace(/^\.\//, ''), m[2].trim());
+      else links.add(m[3]);
+    }
+    for (const m of content.matchAll(/<(img|a)\b([^>]+)>/gi)) {
+      const attrs = Object.fromEntries(Array.from(m[2].matchAll(/([\w-]+)\s*=\s*["']([^"']*)["']/g), a=>[a[1],a[2]]));
+      if (m[1].toLowerCase()==='img' && attrs.src) images.set(attrs.src.replace(/^\.\//,''),(attrs.alt||'').trim());
+      if (m[1].toLowerCase()==='a' && attrs.href) links.add(attrs.href);
+    }
   }
   return {links,images};
 }
@@ -34,8 +38,8 @@ function checkPage(name, markdown, version, exists) {
     if (!links.has(link)) errors.push(name+' missing link: '+link);
   }
   const header=markdown.split(/^## /m)[0];
-  const entryLinks=[...linksAndImages(header).links];
-  if (entryLinks.indexOf(online)<0 || entryLinks.indexOf(online)>=entryLinks.indexOf(playable)) errors.push(name+' must offer online play before the offline download');
+  const entryLinks=[...linksAndImages(header).links].filter(link=>link===online || link===playable);
+  if (entryLinks[0]!==online || entryLinks[1]!==playable) errors.push(name+' must offer online play before the offline download');
   for (const asset of ['Rainline-Station-v'+version+'.zip','Rainline-Rooms-v'+version+'-linux-amd64.tar','SHA256SUMS.txt']) {
     const tag=repository+'/releases/download/v'+version+'/';
     const latest=repository+'/releases/latest/download/';

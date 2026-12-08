@@ -16,6 +16,9 @@ for(const name of ['README.md','README.en.md']){
    assert(check(source.replaceAll(online,'https://example.org/')).some(s=>s.includes(online)));
    assert(check(source.replaceAll(logo,'missing-logo.svg')).some(s=>s.includes(logo)));
    assert(check(source.replaceAll(playable,'https://example.org/source')+'\n<!-- [play]('+playable+') -->').some(s=>s.includes(playable)));
+   const hidden='\n<!--\n[Online game]('+online+')\n-->\n';
+   assert(check(source.replaceAll(online,'#online')+hidden).some(s=>s.includes(online)));
+   assert(check(source.replaceAll(online,'#online')+'\n```md\n[Online game]('+online+')\n```').some(s=>s.includes(online)));
    assert(check(source,requiredImages[2]).some(s=>s.includes(requiredImages[2])));
    assert(check(source.replaceAll('Rainline-Station-v'+version+'.zip','old.zip')).some(s=>s.includes('.zip')));
    assert(check(source.replaceAll('SHA256SUMS.txt','absent.txt')).some(s=>s.includes('SHA256SUMS')));
