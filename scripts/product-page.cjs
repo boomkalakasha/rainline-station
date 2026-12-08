@@ -5,22 +5,19 @@ const path = require('node:path');
 const repository = 'https://github.com/boomkalakasha/rainline-station';
 const logo = 'assets/brand/boomkalakasha/watermark-auto.svg';
 const requiredImages = [logo, 'assets/cover.jpg', 'docs/game/station-relay.png', 'docs/game/duel-board.png'];
+const online = 'https://boomkalakasha.fun/';
 const playable = repository + '/releases/latest/download/Rainline-Station.html';
 
 function linksAndImages(markdown) {
   const links = new Set();
   const images = new Map();
-  const labels = new Map();
   // Each visible fragment is scanned separately. Text on either side of a comment or code
   // sample cannot combine into a link that was absent from the document.
   const hidden = /<!--[\s\S]*?(?:-->|(?![\s\S]))|^```[^]*?^```|`[^`\n]*`/gm;
   for (const content of markdown.split(hidden)) {
     for (const m of content.matchAll(/(!?)\[([^\]]*)\]\(([^\s)]+)(?:\s+"[^"]*")?\)/g)) {
       if (m[1]) images.set(m[3].replace(/^\.\//, ''), m[2].trim());
-      else {
-        links.add(m[3]);
-        if (!labels.has(m[3])) labels.set(m[3],m[2]);
-      }
+      else links.add(m[3]);
     }
     for (const m of content.matchAll(/<(img|a)\b([^>]+)>/gi)) {
       const attrs = Object.fromEntries(Array.from(m[2].matchAll(/([\w-]+)\s*=\s*["']([^"']*)["']/g), a=>[a[1],a[2]]));
@@ -28,7 +25,7 @@ function linksAndImages(markdown) {
       if (m[1].toLowerCase()==='a' && attrs.href) links.add(attrs.href);
     }
   }
-  return {links,images,labels};
+  return {links,images};
 }
 
 function checkPage(name, markdown, version, exists) {
@@ -37,18 +34,13 @@ function checkPage(name, markdown, version, exists) {
   for (const image of requiredImages) {
     if (!images.get(image) || !exists(image)) errors.push(name+' missing visible image or alternative text: '+image);
   }
-  for (const link of [name==='README.md'?'README.en.md':'README.md',playable,repository+'/releases/latest',repository+'/releases']) {
+  for (const link of [name==='README.md'?'README.en.md':'README.md',online,playable,repository+'/releases/latest',repository+'/releases']) {
     if (!links.has(link)) errors.push(name+' missing link: '+link);
   }
   const header=markdown.split(/^## /m)[0];
-  const entry=linksAndImages(header);
-  const external=[...entry.links].filter(link=>/^https?:/i.test(link));
-  const downloadLabel=name==='README.md'?/下载.*离线/:/download.*offline/i;
-  if (external[0]!==playable || external[1]!==repository+'/releases/latest' ||
-      !downloadLabel.test(entry.labels.get(playable) || '')) {
-    errors.push(name+' must lead with the offline download and link to the release');
-  }
-  const allowedUrls = new Set([playable, repository+'/releases', repository+'/releases/latest',
+  const entryLinks=[...linksAndImages(header).links].filter(link=>link===online || link===playable);
+  if (entryLinks[0]!==online || entryLinks[1]!==playable) errors.push(name+' must offer online play before the offline download');
+  const allowedUrls = new Set([online, playable, repository+'/releases', repository+'/releases/latest',
     repository+'/issues', 'http://127.0.0.1:18982/', 'http://127.0.0.1:18741/', 'http://127.0.0.1:18982']);
   for (const asset of ['Rainline-Station-v'+version+'.zip','Rainline-Rooms-v'+version+'-linux-amd64.tar','SHA256SUMS.txt']) {
     const downloads = [repository+'/releases/download/v'+version+'/'+asset, repository+'/releases/latest/download/'+asset];
@@ -76,7 +68,7 @@ function checkTree(root) {
       fs.readFileSync(path.join(root,left)).equals(fs.readFileSync(path.join(root,right)))) errors.push('gameplay screenshots must be distinct');
   return errors;
 }
-module.exports={checkPage,checkTree,logo,playable,requiredImages};
+module.exports={checkPage,checkTree,logo,online,playable,requiredImages};
 if(require.main===module){
  const errors=checkTree(path.resolve(__dirname,'..'));
  if(errors.length){console.error(errors.join('\n'));process.exitCode=1;}
