@@ -1,6 +1,8 @@
 (() => {
  'use strict';
  const $=id=>document.getElementById(id);
+ const embedded = parent !== window;
+ if (embedded) document.documentElement.classList.add('embedded');
  const home=$('home'),play=$('play'),dlg=$('modal'),panel=$('modal-content'),save=RainSave,audio=RainSound;
  const names=['Goldie','Bailey','Boss'],badges=['collar','glasses','phones'],roles=['金项圈 · 横扫','墨镜 · 滑铲','红耳机 · 声浪'];
  const displayTime=n=>{const t=Math.max(0,Math.floor(n||0));return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');};
@@ -16,7 +18,8 @@
  function toast(s){if(typeof s!=='string'||!s)return;text('toast',s);$('toast').classList.add('on');toastUntil=performance.now()+3000;}
  function clearInput(){held={};sources.clear();debt=0;}
  function input(k,id,on){if(on)sources.set(id,k);else sources.delete(id);held[k]=[...sources.values()].includes(k);}
- function dismiss(){dialogName='';tabFromKey=false;if(dlg.open)dlg.close();clearInput();if(mode==='home'&&focusBefore?.isConnected)focusBefore.focus({preventScroll:true});}
+ function dismiss(){dialogName='';tabFromKey=false;if(dlg.open)dlg.close();clearInput();if(mode==='home'&&focusBefore?.isConnected)focusBefore.focus({preventScroll:true});
+  if(embedded&&mode==='play')$('game').focus({preventScroll:true});}
  function open(name,title,inner,{locked=false,kicker=''}={}){
    if(!dlg.open)focusBefore=document.activeElement;
    clearInput();dialogName=name;
@@ -28,7 +31,10 @@
  function menu(){dismiss();sim=null;mode='home';practice=false;home.hidden=false;play.hidden=true;document.body.classList.remove('in-game');applyPrefs();refreshHome();$('start').focus({preventScroll:true});}
  function refreshHome(){const d=save.data;
    $('start').innerHTML=(d.run?'继续行动':d.journeys?'再次出发':'开始行动')+' '+icon('arrow');
-   text('resume-note',d.run?'检查点 · '+RainLevels[d.run.room].title:d.journeys?'已送达 '+d.journeys+' 次完整广播':'');
+   const note=d.run?'检查点 · '+RainLevels[d.run.room].title:d.journeys?'已送达 '+d.journeys+' 次完整广播':'';
+   text('resume-note',save.inCopy?'联机副本 · '+(note||'新行程'):note);
+   $('slot-switch').hidden=!save.hasCopy;
+   text('slot-switch',save.inCopy?'切回单人原档':'切到联机副本');
  }
  function applyPrefs(){document.body.classList.toggle('touch-on',isTouch());audio.settings();}
  function loadRoom(i,replay=false){dismiss();selectedRoom=i;practice=replay;summary=null;mode='play';home.hidden=true;play.hidden=false;document.body.classList.add('in-game');
@@ -75,7 +81,7 @@
  function act(a,k){if(mode==='play'&&!dlg.open&&sim){sim.action(a,k);hud();}}
  function renderFrame(now){
   const dt=Math.max(0,Math.min(.1,(now-(last||now))/1000));last=now;
-  const active=mode==='play'&&!dlg.open&&!document.hidden;
+  const active=mode==='play'&&!dlg.open&&!document.hidden&&(!embedded||document.hasFocus());
   if(active&&sim){debt+=dt;while(debt>=1/60&&mode==='play'&&!dlg.open){sim.step(1/60,held);debt-=1/60;}if(now-lastHud>80){hud();lastHud=now;}
    render.draw(sim,sim.time,{reducedMotion:save.data.prefs.reduced});}
   else debt=0;
@@ -135,11 +141,21 @@
   try{pendingImport=await f.text();JSON.parse(pendingImport);open('import-confirm','恢复这个存档？','<p>确认后将采用备份中的站台、纪录和设置，并返回主菜单。</p><div class="actions">'+button('prefs','取消','primary')+button('accept-import','恢复备份')+'</div>');}catch{notify('无法读取该 JSON 文件。');}};
  function back(){if(dialogName==='briefing'||dialogName==='result')return;if(mode==='result'){result();return;}if(mode==='play'&&['prefs','help','confirm'].includes(dialogName)){pause();return;}dismiss();}
  $('dismiss').onclick=back;dlg.addEventListener('cancel',e=>{e.preventDefault();back();});
+ $('slot-switch').onclick=()=>{
+   try {save.switchSolo();menu();} catch {notify('暂时无法读取这个单人档。');}
+ };
+ window.addEventListener('rainline:copy-open',()=>{
+   menu();
+   if(save.data.run) start(); else tickets();
+ });
+ window.addEventListener('rainline:home-refresh',refreshHome);
  $('start').onclick=start;$('manual').onclick=help;$('tickets').onclick=tickets;$('prefs').onclick=prefs;$('pause').onclick=pause;$('plan').onclick=()=>tactical();$('hint').onclick=hints;
  const bindings={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',Space:'jump',KeyJ:'attack',KeyK:'brace',KeyE:'interact',ShiftLeft:'dash',ShiftRight:'dash'};
  window.addEventListener('keydown',e=>{
    if(e.altKey||e.ctrlKey||e.metaKey||mode!=='play')return;
    if(dlg.open){if(dialogName==='command'&&e.code==='Tab'&&tabFromKey){e.preventDefault();}return;}
+   if(embedded && (e.code==='Tab' || document.activeElement!==$('game')))return;
+   if(embedded && e.code==='KeyT'){e.preventDefault();if(!e.repeat)tactical();return;}
    if(e.code==='Escape'){e.preventDefault();pause();return;}
    if(e.code==='Tab'){e.preventDefault();if(!e.repeat)tactical(sim.active,true);return;}
    if(/^(Digit|Numpad)[123]$/.test(e.code)){e.preventDefault();if(!e.repeat)act('switch',Number(e.code.slice(-1))-1);return;}
@@ -147,9 +163,9 @@
    audio.wake();input(k,e.code,true);if(['jump','brace','interact','attack','dash'].includes(k))act(k);
  });
  window.addEventListener('keyup',e=>{if(e.code==='Tab'&&tabFromKey){e.preventDefault();dismiss();return;}const k=bindings[e.code];if(k)input(k,e.code,false);});
- function stopIfAway(){clearInput();if(mode==='play'&&!dlg.open){pause();}}
+ function stopIfAway(){clearInput();if(!embedded&&mode==='play'&&!dlg.open){pause();}}
  window.addEventListener('blur',stopIfAway);document.addEventListener('visibilitychange',()=>{if(document.hidden)stopIfAway();});
- window.addEventListener('storage',e=>{if(e.key===save.KEY&&save.sync(e.newValue)){menu();notify('已载入另一窗口保存的进度。');}});
+ window.addEventListener('storage',e=>{if(e.key===save.COPY_KEY && e.key!==save.KEY){refreshHome();return;}if(e.key===save.KEY&&save.sync(e.newValue)){if(!$('online').hidden){refreshHome();return;}menu();notify('已载入另一窗口保存的进度。');}});
  for(let i=0;i<3;i++){
   const b=document.createElement('button');b.id='cat'+i;b.className='catcard';b.innerHTML=icon(badges[i])+'<b>'+(i+1)+'　'+names[i]+'</b><small></small>';let timer,opened=false;
   b.onpointerdown=e=>{opened=false;if(e.pointerType!=='mouse')timer=setTimeout(()=>{opened=true;tactical(i);},480);};

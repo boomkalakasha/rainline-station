@@ -1,62 +1,96 @@
 # Rainline Station · Lend a Paw
 
-[简体中文](README.md) · English
+<img src="assets/brand/boomkalakasha/watermark-auto.svg" width="288" alt="BOOMKALAKASHA series wordmark">
 
-The last cable car is about to leave. Get Goldie, Bailey, Boss and their recording chip across three rain-soaked station platforms. Goldie’s swipe can knock a teammate off the platform or send a braced teammate flying across a gap. One player controls all three cats. The game interface is in Simplified Chinese.
+[简体中文](README.md) · English · [Private rooms](#private-rooms) · [Saves and upgrades](#saves-and-upgrades) · [Install and download](#install-and-download)
 
-**[Download game ZIP](https://github.com/boomkalakasha/rainline-station/archive/refs/heads/main.zip)** · [Controls](#controls) · [Development and hosting](#development-and-hosting)
+The last cable car is leaving. Guide Goldie, Bailey and Boss through three rainy stations with one recording chip. Goldie’s swipe can knock a teammate off a ledge or launch a braced teammate across a broken bridge. Switch between all three cats in solo play, or split up with one or two friends to work the plates and levers. The game interface is in Simplified Chinese.
 
-![Cover art featuring Goldie, Bailey and Boss on a rainy night at the station](assets/cover.jpg)
+**[Download the complete game and play offline](https://github.com/boomkalakasha/rainline-station/releases/latest/download/Rainline-Station.html)** · [Game file in this source revision](index.html)
 
-## Play
+![Goldie in a gold collar, Bailey in sunglasses and Boss in headphones at the station after dark](assets/cover.jpg)
 
-1. Download the ZIP above and extract it. Find `index.html` inside.
-2. Double-click the file and open it in desktop Chrome or Edge. All art, audio and levels are inside the HTML, so you can play offline.
-3. Click **开始行动** (start), then **进入站台** (enter the platform). For your first crossing, press **3** to select Boss, who starts facing Goldie. Press **K** to brace, **1** to switch to Goldie, then **J** to swipe. Boss lands on the brass plate across the gap and lowers the bridge for the crew.
+## Cross your first bridge
 
-Send the ZIP download link to a friend to share the game. Each player gets their own single-player run.
+1. Download `Rainline-Station.html` above and open it in desktop Chrome or Edge. The file includes all three stations, graphics and sound.
+2. Click **开始行动** (start), then **进入站台** (enter the platform). Press **3** to switch to Boss, the cat with headphones. Boss already faces Goldie. Tap **K** to brace.
+3. Press **1** to switch back to Goldie, then tap **J**. Boss lands on the brass plate across the gap and lowers the bridge. Get the whole crew and the chip to the ticket gate.
 
-## Controls
+![Goldie launches Boss from the left ledge toward the bridge plate at Rain Dock](docs/game/station-relay.png)
 
 | Action | Keyboard |
 | --- | --- |
-| Move, turn or jump | Left / Right or A / D to move, Space to jump |
-| Dash | Shift |
-| Switch cats | 1 for Goldie, 2 for Bailey, 3 for Boss |
+| Move, jump, dash | Arrow keys or A / D to move, Space to jump, Shift to dash |
+| Switch cats in solo | 1 for Goldie, 2 for Bailey, 3 for Boss |
 | Attack | J. Hold to charge Goldie’s swipe. Bailey slides and Boss sends a sound wave in both directions |
-| Brace for a teammate’s hit | Stand facing the attacker and tap K. Tap again to cancel |
-| Tell teammates to wait, follow or brace in either direction | Hold Tab to give orders. Release to resume |
-| Use a lever, transfer the chip or board | E. Hold beside a fallen teammate to revive them |
-| Pause, see hints or retry a room | Esc |
+| Brace | Face a teammate, stand still and tap K. Tap again to release |
+| Interact or rescue | E to use levers, hand over the chip or board. Hold E beside a fallen teammate to revive them |
+| Solo orders and pause | Hold Tab to order a cat to follow, stay or brace. Esc pauses and opens hints |
 
-Touch controls work in landscape. Tap a portrait to switch cats, or hold it to give orders. If you miss the first car, you can catch the next one. All three cats and the chip must reach the exit together.
+Touch controls use a landscape layout. In solo play, tap a portrait to switch cats or hold it to give orders. If you miss the first car, you can catch the next one.
 
-## Saves
+## Private rooms
 
-The game saves the current room entrance and ticket records in your browser. Choose **继续行动** (continue) to resume. Before moving the file or changing devices or browsers, open **设置与存档** (settings and saves), choose **导出存档** (export save), and import the JSON at the new location with **导入存档**. You can also export before closing the page if your browser restricts local storage.
+Start the room service below and open its game page. Choose **好友房间** (friends), pick a starting checkpoint, create a room and send your friends **the same game URL and the seven-character invitation code**. Each guest takes a cat at a safe foothold. Two players share the journey with one AI partner. With three players, each controls one cat. **Only the room host can give orders to an unclaimed AI cat.**
 
-## Development and hosting
+Choose **队伍 / 挑战** (team / challenge) to invite another human. They have 20 seconds to accept or decline. The challenged player chooses the opening game, then the previous loser chooses the next. In rock-paper-scissors, each side secretly locks a hand. On the 9×9 board, connect five stones horizontally, vertically or diagonally. A draw replays the same game. The first to win two rounds takes the match. Both contestants and their chip stay in the cooperative world while the third player moves or watches.
 
-Playing requires only a browser. To make changes, use Node.js 20 or newer in the repository root.
+![Goldie and Bailey’s first round of five-in-a-row, after six alternating placements on the nine-by-nine board](docs/game/duel-board.png)
+
+After the match the winner has **120 seconds** of protection against the loser. A hit that would have taken a heart from the winner costs the loser one heart, at most once per strike. A successful relay or a hit during an existing invulnerability window does not trigger the penalty. The third cat and environmental damage follow the usual rules. A rematch replaces that pair’s protection. Time keeps passing across stations and disconnects. Cancelled or timed-out matches grant no reward.
+
+Reloading the same tab lets you reconnect during a 45-second seat reservation. Each game choice or move allows 45 seconds. Disconnects can pause a duel for a total of 15 seconds. When the host leaves, an online teammate takes over.
+
+## Saves and upgrades
+
+| What you want to do | In the game |
+| --- | --- |
+| Start a room from solo progress | In **好友房间**, choose the current solo save under **建房起点**. The team begins at that station entrance with the earlier tickets |
+| Continue a cooperative journey | Choose **最近联机** to create a new room from your most recent cooperative checkpoint. Your browser keeps the station entrance and completed tickets. Health, seats, duel rewards and room codes belong to the live room |
+| Take a room checkpoint back to solo | When leaving a room or from the friends lobby, choose the checkpoint transfer and confirm. It opens a separate solo copy. Replacing an existing copy requires confirmation. Your original solo slot stays intact. You can also copy the ticket after finishing the campaign |
+| Return to the original solo slot | Choose **切回单人原档** on the title screen. You can switch back to the cooperative copy later. JSON export and import in settings affect only the selected solo slot |
+
+Before upgrading, export each solo slot you want to keep from **设置与存档**. Existing solo saves remain the original slot. Import a backup after changing browser, device, downloaded file path or game URL. The seven-character invitation code, existing create/join/reconnect actions and `/rooms` endpoint remain compatible. Live rooms run in process memory. Restarting the service ends active rooms and releases the old codes. Let everyone reach a new station entrance before upgrading or rolling back.
+
+## Install and download
+
+<!-- icarus-release-fact: dynamic -->
+[Latest GitHub Release](https://github.com/boomkalakasha/rainline-station/releases/latest) · [Complete release history](https://github.com/boomkalakasha/rainline-station/releases)
+
+| v1.2.0 artifact | What to do with it |
+| --- | --- |
+| [Source and prebuilt game ZIP](https://github.com/boomkalakasha/rainline-station/releases/download/v1.2.0/Rainline-Station-v1.2.0.zip) | Extract and open `index.html` for solo play, or start rooms with Node.js |
+| [Linux amd64 room image tar](https://github.com/boomkalakasha/rainline-station/releases/download/v1.2.0/Rainline-Rooms-v1.2.0-linux-amd64.tar) | Load the prebuilt multiplayer container |
+| [SHA-256 checksums](https://github.com/boomkalakasha/rainline-station/releases/download/v1.2.0/SHA256SUMS.txt) | Compare a download with `sha256sum filename` or PowerShell’s `Get-FileHash filename` |
+
+**Run with Node.js.** Use Node.js 20 or newer and run these commands from the extracted folder containing `package.json`.
 
 ```sh
+npm ci --ignore-scripts
 npm run build
-npm test
-npm start
+npm run rooms
 ```
 
-The build bundles `src/` and the cover into `index.html` and updates the offline cache version in `sw.js`. The tests exercise character interactions, room mechanics and saved games. Both commands use Node.js built-ins. After `npm start`, open the [local game](http://127.0.0.1:18741/).
+Open the [local room service](http://127.0.0.1:18982/) in two tabs to try creating and joining a room. For a solo-only web page, use `npm start` and open the [local solo station](http://127.0.0.1:18741/).
 
-To exercise the browser controls, complete the three-room campaign and test offline reloads, install Playwright and Chromium in your development copy, then run the browser suite.
+**Run with Docker.** On Linux amd64 or a compatible Docker installation, use:
+
+```sh
+docker load -i Rainline-Rooms-v1.2.0-linux-amd64.tar
+docker run --rm -p 127.0.0.1:18982:18742 -e GAME_ORIGIN=http://127.0.0.1:18982 rainline-rooms:1.2.0
+```
+
+To build that image locally, run `docker build -t rainline-rooms:1.2.0 .`. The container listens on port 18742, mapped to 18982 in this example. For multiple devices, share a reachable game URL and set `GAME_ORIGIN` to the exact browser origin. The game page and the `/rooms` WebSocket use that origin. HTTPS games use WSS. For TLS directly in the service, set both `TLS_CERT` and `TLS_KEY`. Serving only `index.html` and `sw.js` from the same static directory supports solo play. Multiplayer needs the room service.
+
+## Development and feedback
+
+Run `npm test` to check game logic, saves and room rules. Run `npm run test:rooms:campaign` to complete the three-station journey with three independent clients. To exercise the browser interface, install Playwright and Chromium in your development copy:
 
 ```sh
 npm install --no-save --package-lock=false playwright
 npx playwright install chromium
 npm run test:browser
+npm run test:browser:online
 ```
 
-To host a copy, serve `index.html` and `sw.js` from the same static directory. Open the game over HTTPS once and let the browser cache it to enable offline reloads.
-
-## License
-
-The game code and cover art are under the [MIT License](LICENSE).
+[Report a game issue](https://github.com/boomkalakasha/rainline-station/issues) · [Security reporting](SECURITY.md) · [Game artwork and attribution](docs/game/artwork.md) · [MIT License](LICENSE)

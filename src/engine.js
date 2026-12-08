@@ -124,9 +124,9 @@
     }
     _onExit(c){
       const e=this.level.exit;
-      return c.hp>0&&c.grounded&&c.x>=e.x-4&&c.x<=e.x+e.w+4&&Math.abs(c.y-e.y)<16;
+      return !c.parked&&c.hp>0&&c.grounded&&c.x>=e.x-4&&c.x<=e.x+e.w+4&&Math.abs(c.y-e.y)<16;
     }
-    _reviveNear(c){return this.cats.find(o=>o.id!==c.id&&o.hp===0&&near(c,o,76,57));}
+    _reviveNear(c){return this.cats.find(o=>o.id!==c.id&&!o.parked&&o.hp===0&&near(c,o,76,57));}
     _pickupNear(c){return this.chip.carrier===-1&&near(c,this.chip,62,57);}
     _catchable(c){
       if(c.id!==1||!c.grounded)return null;
@@ -134,7 +134,7 @@
       if(!deck||deck.kind==='net')return null;
       const left=c.x-deck.x<48,right=deck.x+deck.w-c.x<48;
       if(!left&&!right)return null;
-      return this.cats.filter(o=>o!==c&&o.hp>0&&o.y-c.y>12&&o.y-c.y<145&&
+      return this.cats.filter(o=>o!==c&&!o.parked&&o.hp>0&&o.y-c.y>12&&o.y-c.y<145&&
         ((left&&o.x<deck.x+10&&o.x>deck.x-72)||(right&&o.x>deck.x+deck.w-10&&o.x<deck.x+deck.w+72))
       ).sort((a,b)=>Math.abs(a.y-c.y)-Math.abs(b.y-c.y))[0]||null;
     }
@@ -170,7 +170,7 @@
       const ladder=this._stair(c);
       if(ladder&&c.grounded){this._ladder(c,ladder);this.holdLock=.24;return true;}
       if(this.chip.carrier===c.id) {
-        const other=this.cats.filter(o=>o!==c&&o.hp>0&&o.grounded&&near(c,o,68,32)).sort((a,b)=>Math.abs(a.x-c.x)-Math.abs(b.x-c.x))[0];
+        const other=this.cats.filter(o=>o!==c&&!o.parked&&o.hp>0&&o.grounded&&near(c,o,68,32)).sort((a,b)=>Math.abs(a.x-c.x)-Math.abs(b.x-c.x))[0];
         if(other&&c.grounded){
           this.chip.carrier=other.id;this._fx('chip',other.x,other.y-39,other.id);this._sfx('chip');
           this._note('芯片已交给 '+other.name+'。');this.holdLock=.28;return true;
@@ -181,11 +181,11 @@
     _open(text) {
       if(this.gates.bridge)return;
       this.gates.bridge=true;this.platforms=this.level.platforms.filter(p=>!p.gate||this.gates[p.gate]);
-      for(const o of this.cats)if(o.hp>0){o.mode='follow';o.explicitFollow=true;}
+      for(const o of this.cats)if(!o.parked&&o.hp>0){o.mode='follow';o.explicitFollow=true;}
       this._fx('gate',this.level.exit.x,this.level.exit.y,-1,1,.75);this._sfx('gate');this._note(text);this._hud();
     }
     _inRange(c,o){
-      if(o===c||o.hp===0)return false;
+      if(o===c||o.parked||c.parked||o.hp===0)return false;
       const delta=(o.x-c.x)*c.face,range=RANGE[c.id]+(c.id===0?22*c.charge/.48:0);
       return Math.abs(o.y-c.y)<(c.id===2?102:76)&&(c.id===2?Math.abs(delta)<=range:delta>=-6&&delta<=range);
     }
@@ -200,6 +200,7 @@
       c.attackTime=c.id===2?.36:.28;c.cooldown=[.48,.5,.69][c.id];c.hang=null;
       this._fx(['swipe','slide','pulse'][c.id],c.x,c.y-17,c.id,c.face,c.attackTime);this._sfx(['swipe','slide','pulse'][c.id]);
       if(c.id===1){c.slide=.42;c.vx=c.face*410;}
+      const strike={recoil:0};
       for(const o of this.cats){
         if(!this._inRange(c,o))continue;
         const dir=Math.sign(o.x-c.x)||c.face;
@@ -207,7 +208,7 @@
           const v=this._launch(c,o);
           Object.assign(o,v,{mode:'wait',grounded:false,flight:1.12,hang:null,stun:0,slide:0,coyote:0});
           this._fx('relay',o.x,o.y-22,o.id,dir,.55);this._sfx('relay');this._note('接力成功 · '+o.name+' 起跳！');
-        }else this._hurt(o,dir,'friendly');
+        }else this._hurt(o,dir,'friendly',c,strike);
       }
       for(const b of this.crates){
         const d=(b.x-c.x)*c.face;
@@ -215,16 +216,28 @@
           b.vx=(Math.sign(b.x-c.x)||c.face)*[330,256,302][c.id];this._fx('hit',b.x,b.y-10,c.id,Math.sign(b.vx));
         }
       }
+      // Resolve every target from the same origin before recoil can return a downed cat to safety.
+      if(strike.recoil&&c.hp>0){
+        this._applyDamage(c,strike.recoil,'recoil');
+        this._note(c.name+' 触发对决保护，反扣一心。');
+      }
       this._cancelCharge(c);this._hud();
     }
-    _hurt(c,d,cause) {
-      if(c.hp<=0||c.invuln>0)return;
+    _hurt(c,d,cause,source,strike) {
+      if(c.parked||c.hp<=0||c.invuln>0)return;
+      if(cause==='friendly'&&source&&this.reflectFriendly?.(source.id,c.id)){
+        if(!strike.recoil)strike.recoil=-d;
+        return;
+      }
+      this._applyDamage(c,d,cause);
+    }
+    _applyDamage(c,d,cause) {
       c.hp--;this.damage++;this._cancelCharge(c);
       const resumeFollowing=cause==='scanner'&&c.mode==='follow';
       Object.assign(c,{invuln:1.1,stun:.28,flight:0,slide:0,dash:0,mode:resumeFollowing?'follow':'wait',hang:null});
       c.vx=d*215;c.vy=-168;c.grounded=false;this._fx('hit',c.x,c.y-23,c.id,d);this._sfx('hit');
       if(c.hp===0){
-        c.naturalDown=cause!=='friendly';c.state='down';c.vx=0;c.vy=0;c.grounded=true;c.x=c.safe.x;c.y=c.safe.y;
+        c.naturalDown=cause!=='friendly'&&cause!=='recoil';c.state='down';c.vx=0;c.vy=0;c.grounded=true;c.x=c.safe.x;c.y=c.safe.y;
         if(this.chip.carrier===c.id){this.chip={carrier:-1,x:c.x,y:c.y};}
         this._note(c.name+' 倒下了，切换同伴靠近并按住 E 救援。');
       }else if(cause==='friendly')this._note(c.name+' 被误伤。面向出招者按 K 可以借力。');
@@ -258,14 +271,13 @@
       if(c.grounded&&this.hazards.some(h=>h.active&&Math.abs(c.y-h.y)<45&&Math.abs(c.x+dir*18-h.x)<h.w/2&&Math.abs(c.x-h.x)>h.w/2))return 0;
       return dir;
     }
-    _move(c,dt,held) {
+    _move(c,dt,held,controlled=c.id===this.active) {
       if(c.hp<=0){c.state='down';return;}
       c.invuln=Math.max(0,c.invuln-dt);c.cooldown=Math.max(0,c.cooldown-dt);
       c.stun=Math.max(0,c.stun-dt);c.attackTime=Math.max(0,c.attackTime-dt);c.slide=Math.max(0,c.slide-dt);
       c.dash=Math.max(0,c.dash-dt);c.dashCooldown=Math.max(0,c.dashCooldown-dt);
       c.flight=Math.max(0,c.flight-dt);c.jumpBuffer=Math.max(0,c.jumpBuffer-dt);
       c.coyote=c.grounded?.11:Math.max(0,c.coyote-dt);
-      const controlled=c.id===this.active;
       let dir=controlled?(Number(!!held.right)-Number(!!held.left)):this._ai(c,dt);
       if(c.returnGrace>0){
         c.returnGrace=dir?Math.max(0,c.returnGrace-dt):0;
@@ -334,13 +346,17 @@
         this.reservation=true;this._sfx('gate');this._note('芯片擦线检票！末班车将额外停靠 9 秒。');
       }
     }
-    _world(dt,held){
+    _world(dt,held,controls){
       this.time+=dt;this.holdLock=Math.max(0,this.holdLock-dt);
       for(const h of this.hazards){
         const phase=(this.time%h.period)/h.period;h.phase=phase;h.active=phase>=.68&&phase<.88;
         h.x=h.origin+h.travel*(.5-.5*Math.cos(2*Math.PI*phase));
       }
-      for(const c of this.cats)this._move(c,dt,held);
+      for(const c of this.cats){
+        if(c.parked)continue;
+        if(controls)this._move(c,dt,controls.get(c.id)||{},controls.has(c.id));
+        else this._move(c,dt,held);
+      }
       for(const b of this.crates){
         b.x=clamp(b.x+b.vx*dt,b.w/2,this.level.width-b.w/2);b.vx*=Math.exp(-dt*2.55);
         // The two emergency loads ride captive rails so a box cannot be lost.
@@ -352,7 +368,7 @@
         if(c.hp>0&&Math.abs(c.x-h.x)<h.w/2&&Math.abs(c.y-h.y)<48)this._hurt(c,Math.sign(c.x-h.x)||1,'scanner');
       }
       for(const p of this.plates){
-        p.pressed=(p.auxiliary?this.crates:this.cats.filter(c=>c.hp>0&&c.grounded)).some(o=>o.x>=p.x&&o.x<=p.x+p.w&&Math.abs(o.y-p.y)<9);
+        p.pressed=(p.auxiliary?this.crates:this.cats.filter(c=>!c.parked&&c.hp>0&&c.grounded)).some(o=>o.x>=p.x&&o.x<=p.x+p.w&&Math.abs(o.y-p.y)<9);
       }
       if(!this.gates.bridge){
         if(this.roomIndex===0&&this.plates[0].pressed){this.route='signal';this._open('信号踏板接通！断桥已落下，全员可以通过。');}
@@ -363,18 +379,23 @@
           }
         }
       }
-      if(held.interact&&this.current.hp>0){
-        const target=this._reviveNear(this.current);
-        if(target){
-          this.reviveTarget=target.id;target.reviveProgress+=dt;
-          if(target.reviveProgress>=.55){
-            target.hp=1;target.invuln=1.8;target.mode='follow';target.explicitFollow=true;target.reviveProgress=0;target.state='idle';
-            if(target.naturalDown){this.rescues=1;target.naturalDown=false;}
-            this._sfx('rescue');this._fx('rescue',target.x,target.y-22,target.id);this._note(target.name+' 站起来了。');
-          }
-        } else this.reviveTarget=-1;
-      }else this.reviveTarget=-1;
-      this.cats.forEach(c=>{if(c.id!==this.reviveTarget)c.reviveProgress=0;});
+      const helpers = controls
+        ? this.cats.filter(c=>!c.parked && c.hp>0 && controls.get(c.id)?.interact)
+        : held.interact && this.current.hp>0 ? [this.current] : [];
+      const aided = new Set();
+      this.reviveTarget=-1;
+      for(const c of helpers){
+        const target=this._reviveNear(c);
+        if(!target || aided.has(target.id))continue;
+        aided.add(target.id);
+        this.reviveTarget=target.id;target.reviveProgress+=dt;
+        if(target.reviveProgress>=.55){
+          target.hp=1;target.invuln=1.8;target.mode='follow';target.explicitFollow=true;target.reviveProgress=0;target.state='idle';
+          if(target.naturalDown){this.rescues=1;target.naturalDown=false;}
+          this._sfx('rescue');this._fx('rescue',target.x,target.y-22,target.id);this._note(target.name+' 站起来了。');
+        }
+      }
+      for(const c of this.cats)if(!aided.has(c.id))c.reviveProgress=0;
       if(this.chip.carrier>=0){const c=this.cats[this.chip.carrier];this.chip.x=c.x;this.chip.y=c.y-26;}
       if(this.roomIndex===2){
         this.trainLeft=Math.max(0,this.level.firstTrainSeconds+this.trainBonus-this.time);
@@ -410,7 +431,7 @@
       else if(this._onExit(c))this.prompt=this.exitCount===3&&this.gates.bridge?'E 插入芯片 · 全员出发':'全员集合 '+this.exitCount+'/3';
       else if(this._stair(c))this.prompt='E 攀梯';
       else if(c.mode==='brace')this.prompt='接招就绪 · K 解除';
-      else if(this.chip.carrier===c.id&&this.cats.some(o=>o!==c&&o.hp>0&&o.grounded&&near(c,o,68,32)))this.prompt='E 将芯片交给同伴';
+      else if(this.chip.carrier===c.id&&this.cats.some(o=>o!==c&&!o.parked&&o.hp>0&&o.grounded&&near(c,o,68,32)))this.prompt='E 将芯片交给同伴';
       if(this.roomIndex===2&&!this.gates.bridge&&c.y>460)this.goalText='将下层两只配重推上黄铜轨，或从梯子返回双月台。';
       this.trajectory=[];this.risk=[];
       for(const o of this.cats){

@@ -5,3 +5,9 @@ path = ["**"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 boomkalakasha"
 SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["assets/brand/boomkalakasha/watermark-auto.svg", "assets/brand/boomkalakasha/LICENSE.txt"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Icarus Open-source Governance contributors"
+SPDX-License-Identifier = "MIT"

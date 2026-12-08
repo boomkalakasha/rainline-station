@@ -6,7 +6,7 @@ const read = name => readText(path.join('src', name));
 const license = readText('LICENSE').trimEnd();
 let html = read('index.template.html').replace('<!--__LICENSE__-->', () => '<!--\n' + license + '\n-->');
 const css=read('style.css').replace('__COVER__','data:image/jpeg;base64,'+fs.readFileSync(path.join(root,'assets/cover.jpg')).toString('base64'));
-const sections={CSS:css,LEVELS:read('levels.js'),ENGINE:read('engine.js'),RENDER:read('render.js'),SOUND:read('sound.js'),SAVE:read('save.js'),APP:read('app.js')};
+const sections={CSS:css+'\n'+read('online.css'),ONLINE:read('online.js'),LEVELS:read('levels.js'),ENGINE:read('engine.js'),RENDER:read('render.js'),SOUND:read('sound.js'),SAVE:read('save.js'),APP:read('app.js')};
 for(const [id,source] of Object.entries(sections)){
  const sectionMarker = '/*__' + id + '__*/';
  if (!html.includes(sectionMarker)) throw Error('Missing slot ' + id);

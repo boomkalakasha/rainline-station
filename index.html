@@ -29,6 +29,100 @@ SOFTWARE.
 #context,#trainbar{position:absolute;top:10px;border:1px solid #78908870;border-radius:4px;padding:6px 10px;background:#0f242cde;color:#e3f6e9;font-size:clamp(10px,1.1vw,13px);pointer-events:none}#context{left:10px}#trainbar{right:10px;color:#ffe0a2;font-variant-numeric:tabular-nums}
 #touch button{padding:0 3px;white-space:nowrap}.dialog-notice{color:#983c27;border-left:3px solid #b55c43;padding-left:9px}@media(orientation:landscape) and (max-height:520px){.touch-on #touch>div:last-child{grid-template-columns:repeat(3,36px)}}
 #rhythm{position:absolute;left:10px;bottom:10px;padding:5px 8px;border-radius:3px;color:#efdfce;background:#10202cd9;display:flex;align-items:center;gap:4px}#rhythm small{font-size:10px;margin-right:3px}#rhythm i{height:7px;width:12px;transform:skew(-12deg);background:#49606b}#rhythm i:nth-of-type(2){border:1px solid #ffd187}#rhythm[data-beat="0"] i:nth-of-type(1),#rhythm[data-beat="2"] i:nth-of-type(3){background:#9cd8cd}#rhythm[data-beat="1"] i:nth-of-type(2){background:#ffd187}
+
+.embedded .mast-right {margin-right:74px}
+@media(max-width:420px){.embedded .mast-right{display:none}}
+.home-entries,.net-tools,.net-bottom,.net-actions,.net-dlg-head {display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.home-entries{gap:10px}
+.online-btn,#net-controls button {display:inline-flex;align-items:center;justify-content:center;gap:.55em;border:1px solid #769198;border-radius:5px;background:#172e39;color:#e6f5ec;font:inherit;font-weight:650;min-height:40px;padding:.48em 1em}
+.online-btn:focus-visible,#net-game:focus-visible,.net-stone:focus-visible {outline:3px solid #ffc670;outline-offset:2px}
+.online-btn:disabled {opacity:.52;cursor:default}
+.home-room {background:#10232ee8;box-shadow:0 2px 12px #08151b5c}
+.home-room svg {width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7}
+#online {width:100%;max-width:1120px;margin:0 auto;padding:0 0 12px}
+.radio-bar,.net-bottom {display:flex;justify-content:space-between;align-items:center;gap:.65rem}
+.radio-bar {padding:.65rem 0 .85rem}
+#online h2,#online h3,#online p {margin:0}
+.radio-bar small,.net-role,.net-keys {color:var(--muted);font-size:.76rem}
+.radio-bar h2 {font-size:clamp(1.2rem,3vw,1.8rem);color:var(--gold)}
+.net-tools {justify-content:flex-end;font-size:.88rem}
+#net-status {color:var(--aqua)}
+.radio-lobby {display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(15px,5vw,72px);min-height:min(440px,64vh);border:1px solid #48616a;border-radius:10px;padding:clamp(16px,5vw,68px);background:linear-gradient(120deg,#224048eb,#101f2bf5)}
+.lobby-mark{width:52px;height:52px;fill:none;stroke:var(--aqua);stroke-width:1.4}
+.lobby-copy h3{color:var(--gold);font-size:clamp(1.45rem,4vw,3rem);margin:.1em 0!important}
+.lobby-copy p{max-width:28em;color:#d9e1df;line-height:1.6}
+.lobby-forms,#net-join-form{display:grid;gap:.6rem}
+.lobby-forms{gap:1.3rem}
+#net-join-form label{font-size:.9rem;color:var(--muted)}
+#net-join-form>div {display:flex;gap:.45rem}
+#net-code {min-width:0;width:100%;border:1px solid #758c92;border-radius:4px;background:#0b1b25;color:#fff6d9;padding:.55em .75em;text-transform:uppercase;letter-spacing:.12em;font:inherit}
+#net-join{flex-shrink:0}
+#net-origin-label {display:grid;gap:.3rem;color:var(--muted);font-size:.9rem}
+#net-origin {width:100%;padding:.45rem .55rem;font:inherit;color:#fff6d9;background:#10232e;border:1px solid #758c92;border-radius:4px}
+#net-copy-confirm {display:grid;gap:.6rem;border-top:1px solid #536971;padding-top:.6rem}
+#net-copy-confirm p {font-size:.9rem}
+#slot-switch {color:#fff6d9;background:#172e39;border:1px solid #769198;border-radius:4px;font:inherit;font-size:.85rem;padding:.2rem .6rem}
+#net-origin-label[hidden],#net-copy-confirm[hidden],#slot-switch[hidden] {display:none}
+.online-btn.net-primary {background:#ffce82;border-color:#ffce82;color:#2b2317}
+#net-message {margin:.35rem 0;padding:.45rem .7rem;color:#ffe3b4;background:#2d2c28;border-left:3px solid #ffc778}
+.radio-stage {position:relative;margin:auto;background:#12232d;border:1px solid #536971;border-radius:5px;overflow:hidden;width:min(100%,calc(max(290px,100dvh - 240px) * 1.77778))}
+#net-game {display:block;width:100%;aspect-ratio:16/9;touch-action:manipulation}
+.net-hud {position:absolute;top:6px;left:6px;right:6px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;align-items:start}
+.net-hud span {background:#10222de8;border-radius:3px;padding:4px 7px;line-height:1.3;font-size:clamp(10px,1vw,13px);color:#edfbec}
+#net-toast {position:absolute;bottom:64px;left:50%;transform:translateX(-50%);border-radius:3px;padding:4px 10px;background:#0d212eeb;color:#ffe3aa;max-width:86%;font-size:clamp(10px,1.2vw,14px);text-align:center;pointer-events:none}
+#net-perk {color:#ffdf99;border:1px solid #957b49}
+.net-bottom {padding:.55rem 0}
+#net-crew {font-size:.88rem;line-height:1.35}
+#net-controls {position:absolute;bottom:8px;left:6px;right:6px;display:none;justify-content:space-between;align-items:end;pointer-events:none;user-select:none}
+#net-controls>div {display:flex;align-items:end;gap:4px}
+#net-controls button {touch-action:none;pointer-events:auto;min-width:40px;height:42px;min-height:34px;padding:0 6px;background:#152935d9}
+body.touch-on #net-controls {display:flex}
+#net-dialog {max-width:min(96vw,650px);width:max-content;min-width:min(350px,94vw)}
+#net-dialog[data-board=true] {width:min(96vw,680px)}
+.net-dlg-head {justify-content:space-between;flex-wrap:nowrap;margin-bottom:.65rem}
+.net-dlg-head h2 {font-size:1.35rem}
+#net-panel p,.net-seats li {margin:.5rem 0;line-height:1.45}
+#net-panel .online-btn {background:#edf2e8;color:#1e393b;border-color:#91aaa3;min-height:38px}
+#net-panel .net-primary{background:#204b48;color:#f9f2d7}
+.net-seats{padding:0;list-style:none}
+.net-seats li{display:flex;align-items:center;gap:.55rem;justify-content:space-between;border-bottom:1px solid #cfc7b4;padding-bottom:.35rem}
+.net-seats small{color:#465957}
+.net-orders{display:flex;gap:4px;flex-wrap:wrap}
+.net-orders .online-btn{font-size:12px}
+.net-score{font-size:1.18rem;font-weight:bold;letter-spacing:.025em}
+.net-hand {min-width:78px}
+#net-dlg-msg {border-left:3px solid #b76131;padding-left:.5rem;color:#743f29}
+.net-board-area {display:grid;grid-template-columns:minmax(200px,1fr) minmax(120px,.65fr);align-items:center;gap:12px}
+.net-board {display:grid;grid-template-columns:repeat(9,1fr);aspect-ratio:1/1;touch-action:manipulation;background:#c69e66;padding:5px;border-radius:4px}
+.net-stone {position:relative;border:0;border-radius:0;padding:0;min-width:0;min-height:0;background:linear-gradient(90deg,transparent 48%,#896d48 48%,#896d48 52%,transparent 52%),linear-gradient(transparent 48%,#896d48 48%,#896d48 52%,transparent 52%)}
+.net-stone[data-color]:after {content:"";position:absolute;inset:12%;border-radius:50%;background:#17343a;box-shadow:0 2px 2px #58452c80}
+.net-stone[data-color=white]:after {background:#fff4d8}
+.net-stone[aria-pressed=true] {outline:2px solid #85351d;outline-offset:-2px;background-color:#ffd282}
+.net-board-key {color:#405450;font-size:.8rem}
+#net-panel [data-clock]{font-variant-numeric:tabular-nums}
+@media(pointer:coarse){#net-controls{display:flex}.net-keys{display:none}}
+@media(max-width:620px){.radio-lobby{grid-template-columns:1fr;gap:16px}.lobby-mark{width:30px;height:30px}.lobby-forms{gap:.7rem}.net-board-area{grid-template-columns:1fr}.radio-bar{align-items:start}.net-tools{font-size:.76rem}.radio-stage{width:100%}}
+@media(orientation:landscape) and (max-height:550px) {
+  body.in-room .mast{display:none}body.in-room #shell{max-width:100%;padding:0 6px}
+  #online {padding:0}.radio-bar,.net-bottom{padding:2px 0;gap:4px}.radio-bar>div:first-child{display:flex;align-items:center;gap:6px}.radio-bar small,.net-keys{display:none}.radio-bar h2{font-size:15px}
+  .net-tools,.net-bottom,.net-tools .online-btn,.net-bottom .online-btn{font-size:11px}.net-tools .online-btn,.net-bottom .online-btn{min-height:26px;padding:2px 7px}
+  .radio-stage{width:min(100%,calc((100dvh - 63px)*1.77778))}#net-controls button{min-width:31px;height:31px;min-height:31px;font-size:11px}#net-controls{bottom:3px;left:3px;right:3px}#net-controls>div{gap:2px}
+  #net-crew{font-size:10px}#net-message{font-size:11px;padding:2px 4px}.net-hud span{font-size:9px}
+  .radio-lobby{min-height:0;grid-template-columns:1fr 1fr;padding:12px 18px}.lobby-mark{width:29px;height:29px}.lobby-copy h3{font-size:1.4rem}.lobby-copy p,.lobby-forms{font-size:.85rem}.lobby-forms{gap:.45rem}
+  #net-dialog{max-height:95dvh;padding:8px 13px}.net-dlg-head{margin-bottom:3px}.net-dlg-head h2{font-size:1.04rem}#net-dialog[data-board=true]{width:min(630px,95vw)}.net-board-area{grid-template-columns:minmax(135px,min(50dvh,260px)) 1fr}.net-board{padding:2px}#net-panel .online-btn{min-height:31px}.net-seats li{margin:2px 0}.net-score{font-size:1rem}
+  .home-entries{gap:6px}.home-room{min-height:31px;padding:.35em .7em;font-size:12px}
+}
+
+@media (orientation:landscape) and (max-height:550px) and (min-width:620px) {
+  .radio-stage {display:grid;justify-items:center;width:100%;height:calc(100dvh - 64px);border:0;background:transparent}
+  #net-game {width:min(100%,calc((100dvh - 64px)*1.77778));height:auto;border:1px solid #536971;border-radius:4px}
+  .net-hud {left:max(6px,calc((100% - (100dvh - 64px)*1.77778)/2 + 6px));right:max(6px,calc((100% - (100dvh - 64px)*1.77778)/2 + 6px))}
+  #net-controls {left:4px;right:4px;bottom:8px}
+  #net-controls>div {display:grid;grid-template-columns:repeat(2,44px);gap:4px}
+  #net-controls button {min-width:44px;height:42px;font-size:13px}
+  #net-crew {font-size:12px}
+  .embedded .radio-bar .net-tools {padding-right:72px}
+}
 </style></head>
 <body>
 <svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -43,18 +137,35 @@ SOFTWARE.
 <symbol id="phones" viewBox="0 0 24 24"><path d="M3 14V11a9 9 0 0 1 18 0v4"/><rect x="3" y="12" width="4" height="8" rx="2"/><rect x="17" y="12" width="4" height="8" rx="2"/></symbol>
 </defs></svg>
 <main id="shell">
-<header class="mast"><span class="wordmark"><svg><use href="#rail"/></svg> 雨线电台</span><span class="mast-right">末班缆车 <i></i> 单人行动</span></header>
+<header class="mast"><span class="wordmark"><svg><use href="#rail"/></svg> 雨线电台</span><span class="mast-right">末班缆车 <i></i> 维修车站</span></header>
 <section id="home" aria-label="主菜单">
 <div class="cover"><div class="hero-text"><p class="chapter">雨夜行动 / 维修车站</p><h1>雨线三猫<span>借你一爪</span></h1><p class="pitch">末班缆车即将离站。带上录音芯片，<br>和两位冤家一起穿过雨夜车站。</p>
-<button id="start" class="primary">开始行动 <svg><use href="#arrow"/></svg></button><div id="resume-note"></div></div></div>
+<div class="home-entries"><button id="start" class="primary">开始行动 <svg><use href="#arrow"/></svg></button><button id="online-start" class="online-btn home-room">好友房间 <svg aria-hidden="true"><use href="#ticketI"/></svg></button></div><div id="resume-note"></div><button type="button" id="slot-switch" hidden></button></div></div>
 <nav class="menu-actions" aria-label="菜单"><button id="manual"><svg><use href="#book"/></svg>操作手册</button><button id="tickets"><svg><use href="#ticketI"/></svg>车票夹</button><button id="prefs"><svg><use href="#settingsI"/></svg>设置与存档</button></nav>
 </section>
 <section id="play" hidden aria-label="游戏">
 <div class="brief"><div class="station"><small id="room-count"></small><h2 id="room-name"></h2></div><div class="objective"><small>当前任务</small><span id="objective"></span></div><button class="square" id="plan" title="战术指令（Tab）" aria-label="战术指令">令</button><button class="square" id="pause" title="暂停（Esc）" aria-label="暂停"><svg><use href="#pauseI"/></svg></button></div>
-<div id="stage"><canvas id="game" width="960" height="540" aria-label="雨夜车站游戏画面">请使用支持 Canvas 的浏览器。</canvas><span id="trainbar" hidden></span><span id="context" hidden></span><div id="rhythm" hidden aria-label="第二拍发声浪更远"><small>声浪节拍</small><i></i><i></i><i></i></div><div id="toast" role="status" aria-live="polite"></div></div>
+<div id="stage"><canvas id="game" tabindex="0" width="960" height="540" aria-label="雨夜车站游戏画面">请使用支持 Canvas 的浏览器。</canvas><span id="trainbar" hidden></span><span id="context" hidden></span><div id="rhythm" hidden aria-label="第二拍发声浪更远"><small>声浪节拍</small><i></i><i></i><i></i></div><div id="toast" role="status" aria-live="polite"></div></div>
 <div class="deck"><div id="crew" aria-label="切换角色"></div><div class="clock"><small>行动用时</small><strong id="clock">00:00</strong></div></div>
 <div id="touch" aria-label="触控操作"><div><button data-key="left" aria-label="向左">◀</button><button data-key="right" aria-label="向右">▶</button></div><div><button data-key="dash">冲</button><button data-key="jump">跳</button><button data-key="attack">击</button><button data-key="brace">接</button><button data-key="interact">互动</button></div></div>
 <div class="keyline"><span><kbd>←</kbd><kbd>→</kbd> 移动</span><span><kbd>空格</kbd> 跳</span><span><kbd>J</kbd> 出招</span><span><kbd>K</kbd> 接招</span><span><kbd>E</kbd> 互动</span><span><kbd>1–3</kbd> 换猫</span><span><kbd>Tab</kbd> 布置</span><button id="hint">查看提示</button></div>
+</section>
+<section id="online" hidden aria-label="好友房间">
+<header class="radio-bar"><div><small id="net-station">好友私房</small><h2 id="net-title">联机候车台</h2></div><div class="net-tools"><span id="net-status" role="status">等待连接</span><button id="net-back" type="button" class="online-btn">返回主菜单</button></div></header>
+<section id="net-lobby" class="radio-lobby">
+<div class="lobby-copy"><svg class="lobby-mark" aria-hidden="true"><use href="#rail"/></svg><h3>一起赶末班车</h3><p>各自认领一只猫，合作穿过三座站台。队友之间可以发起三局两胜的对决。</p></div>
+<div class="lobby-forms"><label id="net-origin-label" hidden>建房起点<select id="net-origin" aria-label="建房起点"></select></label><button id="net-create" class="online-btn net-primary">创建好友房</button><div id="net-join-form" role="group" aria-label="使用邀请码加入"><label for="net-code">朋友的邀请码</label><div><input id="net-code" maxlength="12" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" required><button id="net-join" class="online-btn" type="button">加入房间</button></div></div><button id="net-resume" class="online-btn" hidden>重新连回上次的座位</button><button type="button" id="net-import" class="online-btn" hidden>将联机检查点转入单人</button><div id="net-copy-confirm" hidden><p id="net-copy-summary"></p><div class="net-actions"><button type="button" class="online-btn" id="net-copy-cancel">取消</button><button type="button" class="online-btn net-primary" id="net-copy-accept">确认复制并进入单人</button></div></div></div></section>
+<p id="net-message" class="net-message" role="status" hidden></p>
+<section id="net-room" hidden aria-label="联机站台">
+<div class="radio-stage"><canvas id="net-game" tabindex="0" width="960" height="540" aria-label="联机游戏画面，方向键移动，空格跳跃，J 出招，K 接招，E 互动"></canvas>
+<div class="net-hud"><span id="net-objective"></span><span id="net-perk" hidden></span></div>
+<span id="net-toast" role="status" hidden></span>
+<div id="net-controls" aria-label="联机触屏按键"><div><button data-control="left" aria-label="向左">◀</button><button data-control="right" aria-label="向右">▶</button><button data-control="down" aria-label="向下">↓</button></div><div><button data-control="jump">跳</button><button data-control="dash">冲</button><button data-control="attack">击</button><button data-control="brace">接</button><button data-control="interact">互动</button></div></div>
+</div>
+<div class="net-bottom"><span id="net-crew"></span><button id="net-tools-btn" type="button" class="online-btn" aria-expanded="false">队伍 / 挑战</button></div>
+<p class="net-keys">← → 移动 · 空格跳 · Shift 短扑 · J 出招 · K 接招 · E 互动</p>
+</section>
+<dialog id="net-dialog" aria-labelledby="net-dlg-title"><div class="net-dlg-head"><h2 id="net-dlg-title"></h2><button class="square" id="net-close" aria-label="关闭面板">×</button></div><div id="net-panel"></div><p id="net-dlg-msg" aria-live="polite" hidden></p></dialog>
 </section>
 <dialog id="modal" aria-labelledby="modal-title"><div class="dialog-top"><span class="stripe"></span><button id="dismiss" class="square" aria-label="关闭">×</button></div><div id="modal-content"></div></dialog>
 <input type="file" id="load-file" accept=".json,application/json" hidden>
@@ -234,9 +345,9 @@ SOFTWARE.
     }
     _onExit(c){
       const e=this.level.exit;
-      return c.hp>0&&c.grounded&&c.x>=e.x-4&&c.x<=e.x+e.w+4&&Math.abs(c.y-e.y)<16;
+      return !c.parked&&c.hp>0&&c.grounded&&c.x>=e.x-4&&c.x<=e.x+e.w+4&&Math.abs(c.y-e.y)<16;
     }
-    _reviveNear(c){return this.cats.find(o=>o.id!==c.id&&o.hp===0&&near(c,o,76,57));}
+    _reviveNear(c){return this.cats.find(o=>o.id!==c.id&&!o.parked&&o.hp===0&&near(c,o,76,57));}
     _pickupNear(c){return this.chip.carrier===-1&&near(c,this.chip,62,57);}
     _catchable(c){
       if(c.id!==1||!c.grounded)return null;
@@ -244,7 +355,7 @@ SOFTWARE.
       if(!deck||deck.kind==='net')return null;
       const left=c.x-deck.x<48,right=deck.x+deck.w-c.x<48;
       if(!left&&!right)return null;
-      return this.cats.filter(o=>o!==c&&o.hp>0&&o.y-c.y>12&&o.y-c.y<145&&
+      return this.cats.filter(o=>o!==c&&!o.parked&&o.hp>0&&o.y-c.y>12&&o.y-c.y<145&&
         ((left&&o.x<deck.x+10&&o.x>deck.x-72)||(right&&o.x>deck.x+deck.w-10&&o.x<deck.x+deck.w+72))
       ).sort((a,b)=>Math.abs(a.y-c.y)-Math.abs(b.y-c.y))[0]||null;
     }
@@ -280,7 +391,7 @@ SOFTWARE.
       const ladder=this._stair(c);
       if(ladder&&c.grounded){this._ladder(c,ladder);this.holdLock=.24;return true;}
       if(this.chip.carrier===c.id) {
-        const other=this.cats.filter(o=>o!==c&&o.hp>0&&o.grounded&&near(c,o,68,32)).sort((a,b)=>Math.abs(a.x-c.x)-Math.abs(b.x-c.x))[0];
+        const other=this.cats.filter(o=>o!==c&&!o.parked&&o.hp>0&&o.grounded&&near(c,o,68,32)).sort((a,b)=>Math.abs(a.x-c.x)-Math.abs(b.x-c.x))[0];
         if(other&&c.grounded){
           this.chip.carrier=other.id;this._fx('chip',other.x,other.y-39,other.id);this._sfx('chip');
           this._note('芯片已交给 '+other.name+'。');this.holdLock=.28;return true;
@@ -291,11 +402,11 @@ SOFTWARE.
     _open(text) {
       if(this.gates.bridge)return;
       this.gates.bridge=true;this.platforms=this.level.platforms.filter(p=>!p.gate||this.gates[p.gate]);
-      for(const o of this.cats)if(o.hp>0){o.mode='follow';o.explicitFollow=true;}
+      for(const o of this.cats)if(!o.parked&&o.hp>0){o.mode='follow';o.explicitFollow=true;}
       this._fx('gate',this.level.exit.x,this.level.exit.y,-1,1,.75);this._sfx('gate');this._note(text);this._hud();
     }
     _inRange(c,o){
-      if(o===c||o.hp===0)return false;
+      if(o===c||o.parked||c.parked||o.hp===0)return false;
       const delta=(o.x-c.x)*c.face,range=RANGE[c.id]+(c.id===0?22*c.charge/.48:0);
       return Math.abs(o.y-c.y)<(c.id===2?102:76)&&(c.id===2?Math.abs(delta)<=range:delta>=-6&&delta<=range);
     }
@@ -310,6 +421,7 @@ SOFTWARE.
       c.attackTime=c.id===2?.36:.28;c.cooldown=[.48,.5,.69][c.id];c.hang=null;
       this._fx(['swipe','slide','pulse'][c.id],c.x,c.y-17,c.id,c.face,c.attackTime);this._sfx(['swipe','slide','pulse'][c.id]);
       if(c.id===1){c.slide=.42;c.vx=c.face*410;}
+      const strike={recoil:0};
       for(const o of this.cats){
         if(!this._inRange(c,o))continue;
         const dir=Math.sign(o.x-c.x)||c.face;
@@ -317,7 +429,7 @@ SOFTWARE.
           const v=this._launch(c,o);
           Object.assign(o,v,{mode:'wait',grounded:false,flight:1.12,hang:null,stun:0,slide:0,coyote:0});
           this._fx('relay',o.x,o.y-22,o.id,dir,.55);this._sfx('relay');this._note('接力成功 · '+o.name+' 起跳！');
-        }else this._hurt(o,dir,'friendly');
+        }else this._hurt(o,dir,'friendly',c,strike);
       }
       for(const b of this.crates){
         const d=(b.x-c.x)*c.face;
@@ -325,16 +437,28 @@ SOFTWARE.
           b.vx=(Math.sign(b.x-c.x)||c.face)*[330,256,302][c.id];this._fx('hit',b.x,b.y-10,c.id,Math.sign(b.vx));
         }
       }
+      // Resolve every target from the same origin before recoil can return a downed cat to safety.
+      if(strike.recoil&&c.hp>0){
+        this._applyDamage(c,strike.recoil,'recoil');
+        this._note(c.name+' 触发对决保护，反扣一心。');
+      }
       this._cancelCharge(c);this._hud();
     }
-    _hurt(c,d,cause) {
-      if(c.hp<=0||c.invuln>0)return;
+    _hurt(c,d,cause,source,strike) {
+      if(c.parked||c.hp<=0||c.invuln>0)return;
+      if(cause==='friendly'&&source&&this.reflectFriendly?.(source.id,c.id)){
+        if(!strike.recoil)strike.recoil=-d;
+        return;
+      }
+      this._applyDamage(c,d,cause);
+    }
+    _applyDamage(c,d,cause) {
       c.hp--;this.damage++;this._cancelCharge(c);
       const resumeFollowing=cause==='scanner'&&c.mode==='follow';
       Object.assign(c,{invuln:1.1,stun:.28,flight:0,slide:0,dash:0,mode:resumeFollowing?'follow':'wait',hang:null});
       c.vx=d*215;c.vy=-168;c.grounded=false;this._fx('hit',c.x,c.y-23,c.id,d);this._sfx('hit');
       if(c.hp===0){
-        c.naturalDown=cause!=='friendly';c.state='down';c.vx=0;c.vy=0;c.grounded=true;c.x=c.safe.x;c.y=c.safe.y;
+        c.naturalDown=cause!=='friendly'&&cause!=='recoil';c.state='down';c.vx=0;c.vy=0;c.grounded=true;c.x=c.safe.x;c.y=c.safe.y;
         if(this.chip.carrier===c.id){this.chip={carrier:-1,x:c.x,y:c.y};}
         this._note(c.name+' 倒下了，切换同伴靠近并按住 E 救援。');
       }else if(cause==='friendly')this._note(c.name+' 被误伤。面向出招者按 K 可以借力。');
@@ -368,14 +492,13 @@ SOFTWARE.
       if(c.grounded&&this.hazards.some(h=>h.active&&Math.abs(c.y-h.y)<45&&Math.abs(c.x+dir*18-h.x)<h.w/2&&Math.abs(c.x-h.x)>h.w/2))return 0;
       return dir;
     }
-    _move(c,dt,held) {
+    _move(c,dt,held,controlled=c.id===this.active) {
       if(c.hp<=0){c.state='down';return;}
       c.invuln=Math.max(0,c.invuln-dt);c.cooldown=Math.max(0,c.cooldown-dt);
       c.stun=Math.max(0,c.stun-dt);c.attackTime=Math.max(0,c.attackTime-dt);c.slide=Math.max(0,c.slide-dt);
       c.dash=Math.max(0,c.dash-dt);c.dashCooldown=Math.max(0,c.dashCooldown-dt);
       c.flight=Math.max(0,c.flight-dt);c.jumpBuffer=Math.max(0,c.jumpBuffer-dt);
       c.coyote=c.grounded?.11:Math.max(0,c.coyote-dt);
-      const controlled=c.id===this.active;
       let dir=controlled?(Number(!!held.right)-Number(!!held.left)):this._ai(c,dt);
       if(c.returnGrace>0){
         c.returnGrace=dir?Math.max(0,c.returnGrace-dt):0;
@@ -444,13 +567,17 @@ SOFTWARE.
         this.reservation=true;this._sfx('gate');this._note('芯片擦线检票！末班车将额外停靠 9 秒。');
       }
     }
-    _world(dt,held){
+    _world(dt,held,controls){
       this.time+=dt;this.holdLock=Math.max(0,this.holdLock-dt);
       for(const h of this.hazards){
         const phase=(this.time%h.period)/h.period;h.phase=phase;h.active=phase>=.68&&phase<.88;
         h.x=h.origin+h.travel*(.5-.5*Math.cos(2*Math.PI*phase));
       }
-      for(const c of this.cats)this._move(c,dt,held);
+      for(const c of this.cats){
+        if(c.parked)continue;
+        if(controls)this._move(c,dt,controls.get(c.id)||{},controls.has(c.id));
+        else this._move(c,dt,held);
+      }
       for(const b of this.crates){
         b.x=clamp(b.x+b.vx*dt,b.w/2,this.level.width-b.w/2);b.vx*=Math.exp(-dt*2.55);
         // The two emergency loads ride captive rails so a box cannot be lost.
@@ -462,7 +589,7 @@ SOFTWARE.
         if(c.hp>0&&Math.abs(c.x-h.x)<h.w/2&&Math.abs(c.y-h.y)<48)this._hurt(c,Math.sign(c.x-h.x)||1,'scanner');
       }
       for(const p of this.plates){
-        p.pressed=(p.auxiliary?this.crates:this.cats.filter(c=>c.hp>0&&c.grounded)).some(o=>o.x>=p.x&&o.x<=p.x+p.w&&Math.abs(o.y-p.y)<9);
+        p.pressed=(p.auxiliary?this.crates:this.cats.filter(c=>!c.parked&&c.hp>0&&c.grounded)).some(o=>o.x>=p.x&&o.x<=p.x+p.w&&Math.abs(o.y-p.y)<9);
       }
       if(!this.gates.bridge){
         if(this.roomIndex===0&&this.plates[0].pressed){this.route='signal';this._open('信号踏板接通！断桥已落下，全员可以通过。');}
@@ -473,18 +600,23 @@ SOFTWARE.
           }
         }
       }
-      if(held.interact&&this.current.hp>0){
-        const target=this._reviveNear(this.current);
-        if(target){
-          this.reviveTarget=target.id;target.reviveProgress+=dt;
-          if(target.reviveProgress>=.55){
-            target.hp=1;target.invuln=1.8;target.mode='follow';target.explicitFollow=true;target.reviveProgress=0;target.state='idle';
-            if(target.naturalDown){this.rescues=1;target.naturalDown=false;}
-            this._sfx('rescue');this._fx('rescue',target.x,target.y-22,target.id);this._note(target.name+' 站起来了。');
-          }
-        } else this.reviveTarget=-1;
-      }else this.reviveTarget=-1;
-      this.cats.forEach(c=>{if(c.id!==this.reviveTarget)c.reviveProgress=0;});
+      const helpers = controls
+        ? this.cats.filter(c=>!c.parked && c.hp>0 && controls.get(c.id)?.interact)
+        : held.interact && this.current.hp>0 ? [this.current] : [];
+      const aided = new Set();
+      this.reviveTarget=-1;
+      for(const c of helpers){
+        const target=this._reviveNear(c);
+        if(!target || aided.has(target.id))continue;
+        aided.add(target.id);
+        this.reviveTarget=target.id;target.reviveProgress+=dt;
+        if(target.reviveProgress>=.55){
+          target.hp=1;target.invuln=1.8;target.mode='follow';target.explicitFollow=true;target.reviveProgress=0;target.state='idle';
+          if(target.naturalDown){this.rescues=1;target.naturalDown=false;}
+          this._sfx('rescue');this._fx('rescue',target.x,target.y-22,target.id);this._note(target.name+' 站起来了。');
+        }
+      }
+      for(const c of this.cats)if(!aided.has(c.id))c.reviveProgress=0;
       if(this.chip.carrier>=0){const c=this.cats[this.chip.carrier];this.chip.x=c.x;this.chip.y=c.y-26;}
       if(this.roomIndex===2){
         this.trainLeft=Math.max(0,this.level.firstTrainSeconds+this.trainBonus-this.time);
@@ -520,7 +652,7 @@ SOFTWARE.
       else if(this._onExit(c))this.prompt=this.exitCount===3&&this.gates.bridge?'E 插入芯片 · 全员出发':'全员集合 '+this.exitCount+'/3';
       else if(this._stair(c))this.prompt='E 攀梯';
       else if(c.mode==='brace')this.prompt='接招就绪 · K 解除';
-      else if(this.chip.carrier===c.id&&this.cats.some(o=>o!==c&&o.hp>0&&o.grounded&&near(c,o,68,32)))this.prompt='E 将芯片交给同伴';
+      else if(this.chip.carrier===c.id&&this.cats.some(o=>o!==c&&!o.parked&&o.hp>0&&o.grounded&&near(c,o,68,32)))this.prompt='E 将芯片交给同伴';
       if(this.roomIndex===2&&!this.gates.bridge&&c.y>460)this.goalText='将下层两只配重推上黄铜轨，或从梯子返回双月台。';
       this.trajectory=[];this.risk=[];
       for(const o of this.cats){
@@ -1028,11 +1160,97 @@ window.RainRenderer=RainRenderer;
     if(a.lastTicket!==null&&(!Array.isArray(a.lastTicket)||a.lastTicket.length!==3||!a.lastTicket.every(validResult)))throw Error('通关票据无效');
     return a;
   }
-  let state=fresh(),issue='',previous=null;
-  try{const raw=localStorage.getItem(KEY);if(raw){try{state=checked(JSON.parse(raw));}catch(e){previous=raw;issue='原存档无法读取，已保留原文，可在设置中导出。';}}}catch{issue='此浏览器限制本地存储，本局仍可游玩，请手动导出存档。';}
+  const COPY_KEY='rainline.station.coop-solo.v1';
+  const COOP_KEY='rainline.station.coop-checkpoint.v1';
+  let key=KEY, state=fresh(), issue='', previous=null, roomMemory=null;
+
+  function read(keyName) {
+    try { return localStorage.getItem(keyName); }
+    catch { return null; }
+  }
+  function loadSlot(which) {
+    const raw=localStorage.getItem(which);
+    let next=fresh(), damaged=null;
+    if (raw!==null) {
+      try { next=checked(JSON.parse(raw)); }
+      catch { damaged=raw; }
+    } else if (which===COPY_KEY) {
+      throw Error('尚未保存联机副本。');
+    }
+    key=which;
+    state=next;
+    previous=damaged;
+    issue=damaged===null?'':'原存档无法读取，已保留原文，可在设置中导出。';
+  }
+  try { loadSlot(KEY); }
+  catch { issue='此浏览器限制本地存储，本局仍可游玩，请手动导出存档。'; }
+
   function write(){
-    try{if(previous!==null){localStorage.setItem(KEY+'.recovery',previous);previous=null;}localStorage.setItem(KEY,JSON.stringify(checked(state)));return true;}
-    catch{issue='本地保存失败，请在设置中导出存档备份。';return false;}
+    try {
+      if(previous!==null){localStorage.setItem(key+'.recovery',previous);previous=null;}
+      localStorage.setItem(key,JSON.stringify(checked(state)));
+      issue='';
+      return true;
+    } catch {issue='本地保存失败，请在设置中导出存档备份。';return false;}
+  }
+
+  // A station entry carries previous game results only. It is safe to share in a new room.
+  function ticket(result,station) {
+    if (!validResult(result)) throw Error('车票数据无效');
+    return {time:result.time,damage:result.damage,rescues:result.rescues,
+      firstTrain:station===2 && result.firstTrain,reservation:station===1 && result.reservation===true};
+  }
+  function entry(room,results) {
+    if (!integer(room,2) || !Array.isArray(results) || results.length!==room) throw Error('站台入口无效');
+    return {version:1,room,results:results.map(ticket)};
+  }
+  function soloEntry() {
+    if (state.run) return entry(state.run.room,state.run.results);
+    if (state.lastTicket) return entry(2,state.lastTicket.slice(0,2));
+    return null;
+  }
+  function roomRecord(v) {
+    if (!v || v.version!==1 || v.entry?.version!==1) throw Error('联机检查点格式无效');
+    const base=entry(v.entry.room,v.entry.results);
+    if (v.finalTicket!==null && base.room!==2) throw Error('终点车票数据无效');
+    return {version:1,entry:base,finalTicket:v.finalTicket===null?null:ticket(v.finalTicket,2)};
+  }
+  function readRoom() {
+    if (roomMemory?.volatile) return roomMemory.value;
+    try {
+      const raw=localStorage.getItem(COOP_KEY);
+      return raw ? roomRecord(JSON.parse(raw)) : null;
+    } catch {return roomMemory?.value || null;}
+  }
+  function fromWorld(world) {
+    if (!Array.isArray(world.results) || world.results.length!==world.roomIndex+(world.completed?1:0)) throw Error('房间检查点不完整');
+    const base=entry(world.roomIndex,world.results.slice(0,world.roomIndex));
+    return roomRecord({version:1,entry:base,finalTicket:world.completed?world.results[2]:null});
+  }
+  function saveRoom(value) {
+    const prepared=roomRecord(value);
+    try {
+      localStorage.setItem(COOP_KEY,JSON.stringify(prepared));
+      roomMemory={value:prepared,volatile:false};
+      return true;
+    } catch {roomMemory={value:prepared,volatile:true};return false;}
+  }
+  function importRoomCopy(value) {
+    const checkpoint=roomRecord(value);
+    const {room,results}=checkpoint.entry;
+    const tickets=checkpoint.finalTicket?[...results,checkpoint.finalTicket]:results;
+    const next=fresh();
+    next.prefs={...state.prefs};
+    next.unlocked=room;
+    next.run=checkpoint.finalTicket?null:{room,results};
+    next.lastTicket=checkpoint.finalTicket?tickets:null;
+    next.journeys=checkpoint.finalTicket?1:0;
+    tickets.forEach((r,i)=>{next.records[i]={...r,wins:1,clean:r.damage===0,saved:r.rescues>0};});
+    const raw=JSON.stringify(checked(next));
+    // Commit the copy before changing the active slot, so a failed import leaves both journeys intact.
+    try {localStorage.setItem(COPY_KEY,raw);}
+    catch {throw Error('本机无法写入联机副本，请释放浏览器存储空间后重试。');}
+    state=next;key=COPY_KEY;previous=null;issue='';
   }
   function finish(i,r,practice){
     if(!validResult(r))throw Error('无效结算');
@@ -1043,7 +1261,11 @@ window.RainRenderer=RainRenderer;
       if(i===2){state.lastTicket=results;state.journeys++;state.run=null;}else{state.run={room:i+1,results};}}
     return write();
   }
-  window.RainSave={KEY,get data(){return state;},get issue(){return issue;},get recovery(){try{return previous||localStorage.getItem(KEY+'.recovery')}catch{return previous}},
+  window.RainSave={get KEY(){return key;},COPY_KEY,get data(){return state;},get issue(){return issue;},
+    get inCopy(){return key===COPY_KEY;},get hasCopy(){return key===COPY_KEY || read(COPY_KEY)!==null;},
+    get recovery(){return previous||read(key+'.recovery');},
+    switchSolo(){loadSlot(key===COPY_KEY?KEY:COPY_KEY);},
+    soloEntry,fromWorld,saveRoom,readRoom,importRoomCopy,
     write,finish,begin(){state.run={room:0,results:[]};return write();},
     import(raw){const next=checked(JSON.parse(raw));state=next;issue='';return write();},
     sync(raw){if(!raw)return false;try{state=checked(JSON.parse(raw));return true;}catch{return false;}}};
@@ -1051,6 +1273,8 @@ window.RainRenderer=RainRenderer;
 </script><script>(() => {
  'use strict';
  const $=id=>document.getElementById(id);
+ const embedded = parent !== window;
+ if (embedded) document.documentElement.classList.add('embedded');
  const home=$('home'),play=$('play'),dlg=$('modal'),panel=$('modal-content'),save=RainSave,audio=RainSound;
  const names=['Goldie','Bailey','Boss'],badges=['collar','glasses','phones'],roles=['金项圈 · 横扫','墨镜 · 滑铲','红耳机 · 声浪'];
  const displayTime=n=>{const t=Math.max(0,Math.floor(n||0));return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');};
@@ -1066,7 +1290,8 @@ window.RainRenderer=RainRenderer;
  function toast(s){if(typeof s!=='string'||!s)return;text('toast',s);$('toast').classList.add('on');toastUntil=performance.now()+3000;}
  function clearInput(){held={};sources.clear();debt=0;}
  function input(k,id,on){if(on)sources.set(id,k);else sources.delete(id);held[k]=[...sources.values()].includes(k);}
- function dismiss(){dialogName='';tabFromKey=false;if(dlg.open)dlg.close();clearInput();if(mode==='home'&&focusBefore?.isConnected)focusBefore.focus({preventScroll:true});}
+ function dismiss(){dialogName='';tabFromKey=false;if(dlg.open)dlg.close();clearInput();if(mode==='home'&&focusBefore?.isConnected)focusBefore.focus({preventScroll:true});
+  if(embedded&&mode==='play')$('game').focus({preventScroll:true});}
  function open(name,title,inner,{locked=false,kicker=''}={}){
    if(!dlg.open)focusBefore=document.activeElement;
    clearInput();dialogName=name;
@@ -1078,7 +1303,10 @@ window.RainRenderer=RainRenderer;
  function menu(){dismiss();sim=null;mode='home';practice=false;home.hidden=false;play.hidden=true;document.body.classList.remove('in-game');applyPrefs();refreshHome();$('start').focus({preventScroll:true});}
  function refreshHome(){const d=save.data;
    $('start').innerHTML=(d.run?'继续行动':d.journeys?'再次出发':'开始行动')+' '+icon('arrow');
-   text('resume-note',d.run?'检查点 · '+RainLevels[d.run.room].title:d.journeys?'已送达 '+d.journeys+' 次完整广播':'');
+   const note=d.run?'检查点 · '+RainLevels[d.run.room].title:d.journeys?'已送达 '+d.journeys+' 次完整广播':'';
+   text('resume-note',save.inCopy?'联机副本 · '+(note||'新行程'):note);
+   $('slot-switch').hidden=!save.hasCopy;
+   text('slot-switch',save.inCopy?'切回单人原档':'切到联机副本');
  }
  function applyPrefs(){document.body.classList.toggle('touch-on',isTouch());audio.settings();}
  function loadRoom(i,replay=false){dismiss();selectedRoom=i;practice=replay;summary=null;mode='play';home.hidden=true;play.hidden=false;document.body.classList.add('in-game');
@@ -1125,7 +1353,7 @@ window.RainRenderer=RainRenderer;
  function act(a,k){if(mode==='play'&&!dlg.open&&sim){sim.action(a,k);hud();}}
  function renderFrame(now){
   const dt=Math.max(0,Math.min(.1,(now-(last||now))/1000));last=now;
-  const active=mode==='play'&&!dlg.open&&!document.hidden;
+  const active=mode==='play'&&!dlg.open&&!document.hidden&&(!embedded||document.hasFocus());
   if(active&&sim){debt+=dt;while(debt>=1/60&&mode==='play'&&!dlg.open){sim.step(1/60,held);debt-=1/60;}if(now-lastHud>80){hud();lastHud=now;}
    render.draw(sim,sim.time,{reducedMotion:save.data.prefs.reduced});}
   else debt=0;
@@ -1185,11 +1413,21 @@ window.RainRenderer=RainRenderer;
   try{pendingImport=await f.text();JSON.parse(pendingImport);open('import-confirm','恢复这个存档？','<p>确认后将采用备份中的站台、纪录和设置，并返回主菜单。</p><div class="actions">'+button('prefs','取消','primary')+button('accept-import','恢复备份')+'</div>');}catch{notify('无法读取该 JSON 文件。');}};
  function back(){if(dialogName==='briefing'||dialogName==='result')return;if(mode==='result'){result();return;}if(mode==='play'&&['prefs','help','confirm'].includes(dialogName)){pause();return;}dismiss();}
  $('dismiss').onclick=back;dlg.addEventListener('cancel',e=>{e.preventDefault();back();});
+ $('slot-switch').onclick=()=>{
+   try {save.switchSolo();menu();} catch {notify('暂时无法读取这个单人档。');}
+ };
+ window.addEventListener('rainline:copy-open',()=>{
+   menu();
+   if(save.data.run) start(); else tickets();
+ });
+ window.addEventListener('rainline:home-refresh',refreshHome);
  $('start').onclick=start;$('manual').onclick=help;$('tickets').onclick=tickets;$('prefs').onclick=prefs;$('pause').onclick=pause;$('plan').onclick=()=>tactical();$('hint').onclick=hints;
  const bindings={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',Space:'jump',KeyJ:'attack',KeyK:'brace',KeyE:'interact',ShiftLeft:'dash',ShiftRight:'dash'};
  window.addEventListener('keydown',e=>{
    if(e.altKey||e.ctrlKey||e.metaKey||mode!=='play')return;
    if(dlg.open){if(dialogName==='command'&&e.code==='Tab'&&tabFromKey){e.preventDefault();}return;}
+   if(embedded && (e.code==='Tab' || document.activeElement!==$('game')))return;
+   if(embedded && e.code==='KeyT'){e.preventDefault();if(!e.repeat)tactical();return;}
    if(e.code==='Escape'){e.preventDefault();pause();return;}
    if(e.code==='Tab'){e.preventDefault();if(!e.repeat)tactical(sim.active,true);return;}
    if(/^(Digit|Numpad)[123]$/.test(e.code)){e.preventDefault();if(!e.repeat)act('switch',Number(e.code.slice(-1))-1);return;}
@@ -1197,9 +1435,9 @@ window.RainRenderer=RainRenderer;
    audio.wake();input(k,e.code,true);if(['jump','brace','interact','attack','dash'].includes(k))act(k);
  });
  window.addEventListener('keyup',e=>{if(e.code==='Tab'&&tabFromKey){e.preventDefault();dismiss();return;}const k=bindings[e.code];if(k)input(k,e.code,false);});
- function stopIfAway(){clearInput();if(mode==='play'&&!dlg.open){pause();}}
+ function stopIfAway(){clearInput();if(!embedded&&mode==='play'&&!dlg.open){pause();}}
  window.addEventListener('blur',stopIfAway);document.addEventListener('visibilitychange',()=>{if(document.hidden)stopIfAway();});
- window.addEventListener('storage',e=>{if(e.key===save.KEY&&save.sync(e.newValue)){menu();notify('已载入另一窗口保存的进度。');}});
+ window.addEventListener('storage',e=>{if(e.key===save.COPY_KEY && e.key!==save.KEY){refreshHome();return;}if(e.key===save.KEY&&save.sync(e.newValue)){if(!$('online').hidden){refreshHome();return;}menu();notify('已载入另一窗口保存的进度。');}});
  for(let i=0;i<3;i++){
   const b=document.createElement('button');b.id='cat'+i;b.className='catcard';b.innerHTML=icon(badges[i])+'<b>'+(i+1)+'　'+names[i]+'</b><small></small>';let timer,opened=false;
   b.onpointerdown=e=>{opened=false;if(e.pointerType!=='mouse')timer=setTimeout(()=>{opened=true;tactical(i);},480);};
@@ -1213,6 +1451,634 @@ window.RainRenderer=RainRenderer;
  window.addEventListener('error',e=>{console.error('Rainline',e.error||e.message);});
  applyPrefs();refreshHome();if(save.issue)notify(save.issue);requestAnimationFrame(renderFrame);
  if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+})();
+</script><script>(() => {
+  'use strict';
+
+  const el = id => document.getElementById(id);
+  const section = el('online');
+  const canvas = el('net-game');
+  const dialog = el('net-dialog');
+  const panel = el('net-panel');
+  const names = ['Goldie', 'Bailey', 'Boss'];
+  const hands = {rock:'石头', paper:'布', scissors:'剪刀'};
+  const gameNames = {rps:'暗号猜拳', gomoku:'九路五子棋'};
+  const storageKey = 'rainline.room.seat.v1';
+  const keys = {ArrowLeft:'left', KeyA:'left', ArrowRight:'right', KeyD:'right',
+    ArrowDown:'down', KeyS:'down', Space:'jump', KeyJ:'attack', KeyK:'brace',
+    KeyE:'interact', ShiftLeft:'dash', ShiftRight:'dash'};
+  const sources = new Map();
+  let session, socket, state, handshake, sequence = 0, retryCount = 0;
+  let retryTimer, connectTimer, generation = 0, lastStateAt = 0, latencyClock = 0, noticeUntil = 0;
+  let renderer, view, frameHandle, previousSim, currentSim, receiveAt = 0, interval = 70;
+  let pane = '', previousSignature = '', autoPhase = '';
+  let roomCheckpoint=null, proposedCopy=null;
+  let boardSelection = -1, pendingMove = false, pendingRevision = '';
+  const web = location.protocol === 'https:' || location.protocol === 'http:';
+
+  function readSession() {
+    try {
+      const value = JSON.parse(sessionStorage.getItem(storageKey));
+      return value && typeof value.code === 'string' && typeof value.token === 'string' ? value : null;
+    } catch { return null; }
+  }
+  function remember(value) {
+    session = value;
+    try {
+      if (value) sessionStorage.setItem(storageKey, JSON.stringify(value));
+      else sessionStorage.removeItem(storageKey);
+    } catch { /* Reconnect still works while the tab is open. */ }
+  }
+  session = readSession();
+
+  // The embed host only learns that this document has loaded.
+  window.addEventListener('message', event => {
+    if (parent !== window && event.source === parent && event.data === 'rainline:ping'
+        && /^https?:\/\//.test(event.origin)) parent.postMessage('rainline:ready', event.origin);
+  });
+
+  function label(id, value) {
+    if (el(id).textContent !== value) el(id).textContent = value;
+  }
+  function message(value = '') {
+    label('net-message', value);
+    el('net-message').hidden = !value;
+    label('net-dlg-msg', value);
+    el('net-dlg-msg').hidden = !value;
+  }
+  function refreshOrigins() {
+    const select=el('net-origin'),old=select.value;
+    const add=(value,title)=>{const option=node('option',title);option.value=value;select.append(option);};
+    const solo=RainSave.soloEntry(), coop=RainSave.readRoom();
+    select.replaceChildren();
+    add('new','第一站 · 新行程');
+    if (solo) add('solo',(RainSave.inCopy?'当前单人副本':'当前单人原档')+' · '+RainLevels[solo.room].title);
+    if (coop) add('coop','最近联机'+(coop.finalTicket?' · 重游末站':'')+' · '+RainLevels[coop.entry.room].title);
+    if ([...select.options].some(option=>option.value===old)) select.value=old;
+    el('net-origin-label').hidden=select.options.length===1;
+    el('net-import').hidden=!coop;
+  }
+  function copySummary(value) {
+    const title=value.finalTicket?'三站通关车票':RainLevels[value.entry.room].title+'入口及此前车票';
+    return '复制'+title+'到独立单人副本，保留单人原档。'+(RainSave.hasCopy?'已有联机副本会被替换。':'');
+  }
+  function beginCopy(value) {
+    if (!value) return;
+    proposedCopy=value;
+    if (state) {showPanel('copy');return;}
+    label('net-copy-summary',copySummary(value));
+    el('net-copy-confirm').hidden=false;
+    el('net-copy-cancel').focus({preventScroll:true});
+  }
+  function acceptCopy() {
+    if (!proposedCopy) return;
+    try {RainSave.importRoomCopy(proposedCopy);}
+    catch (e) {message(e.message);return;}
+    proposedCopy=null;
+    if (state) endSession(); else returnHome();
+    window.dispatchEvent(new Event('rainline:copy-open'));
+  }
+  function createRoom() {
+    const source=el('net-origin').value;
+    const checkpoint=source==='solo'?RainSave.soloEntry():source==='coop'?RainSave.readRoom()?.entry:null;
+    if (source!=='new' && !checkpoint) {refreshOrigins();message('这个检查点已改变，请重新选择。');return;}
+    connect(checkpoint?{type:'create',checkpoint}:{type:'create'});
+  }
+  function lobbyControls() {
+    const busy = Boolean(socket || retryTimer);
+    el('net-create').disabled = busy || !web;
+    el('net-join').disabled = busy || !web;
+    el('net-origin').disabled = busy || !web;
+    el('net-import').disabled = busy;
+    el('net-code').disabled = busy || !web;
+    el('net-resume').hidden = !session || !web;
+    el('net-resume').disabled = busy;
+  }
+  function enter() {
+    el('home').hidden = true;
+    section.hidden = false;
+    document.body.classList.add('in-room');
+    el('net-lobby').hidden = false;
+    proposedCopy=null;el('net-copy-confirm').hidden=true;refreshOrigins();
+    el('net-room').hidden = true;
+    label('net-title', '联机候车台');
+    label('net-station', '好友私房');
+    label('net-back', '返回主菜单');
+    label('net-status', web ? '未连接' : '离线文件');
+    message(web ? '' : '好友房需要房间服务。请从游戏站点打开，或返回主菜单继续离线单人行动。');
+    lobbyControls();
+    (web ? el('net-create') : el('net-back')).focus({preventScroll:true});
+  }
+  function clearTransport() {
+    generation++;
+    clearTimeout(connectTimer);
+    clearTimeout(retryTimer);
+    retryTimer = 0;
+    const old = socket;
+    socket = null;
+    if (old && old.readyState < WebSocket.CLOSING) old.close();
+  }
+  function endSession() {
+    if (state) send('leave');
+    clearTransport();
+    remember(null);
+    returnHome();
+  }
+  function returnHome() {
+    clearTransport();
+    sources.clear();
+    cancelAnimationFrame(frameHandle);
+    frameHandle = 0;
+    handshake = state = previousSim = currentSim = view = null;
+    retryCount = 0;
+    autoPhase = '';
+    el('net-toast').hidden = true;
+    proposedCopy=roomCheckpoint=null;
+    el('net-copy-confirm').hidden=true;
+    closePanel(false);
+    section.hidden = true;
+    document.body.classList.remove('in-room');
+    el('home').hidden = false;
+    el('online-start').focus({preventScroll:true});
+    window.dispatchEvent(new Event('rainline:home-refresh'));
+  }
+  function raw(packet) {
+    if (socket?.readyState !== WebSocket.OPEN) return false;
+    socket.send(JSON.stringify(packet));
+    return true;
+  }
+  function send(type, fields = {}) {
+    return Boolean(handshake && raw({type, seq:++sequence, ...fields}));
+  }
+  function connect(request) {
+    if (!web) return;
+    clearTransport();
+    const epoch = generation;
+    handshake = null;
+    sources.clear();
+    message('');
+    label('net-status', request.type === 'resume' ? '正在找回座位…' : '正在连接…');
+    let ws;
+    try {
+      const endpoint = new URL('/rooms', location.origin);
+      endpoint.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+      ws = new WebSocket(endpoint);
+      socket = ws;
+    } catch {
+      message('此浏览器无法连接房间。可返回主菜单离线游玩。');
+      lobbyControls();
+      return;
+    }
+    lobbyControls();
+    let rejection = '';
+    let verifyEntry=request.type==='create'?request.checkpoint:null;
+    connectTimer = setTimeout(() => {
+      if (generation === epoch && !handshake) ws.close();
+    }, 8000);
+    ws.onopen = () => { if (generation === epoch) raw(request); };
+    ws.onmessage = event => {
+      if (generation !== epoch) return;
+      let data;
+      try { data = JSON.parse(event.data); } catch { return; }
+      if (data.type === 'welcome') {
+        clearTimeout(connectTimer);
+        sequence = 0;
+        handshake = data;
+        lastStateAt = performance.now();
+        remember({code:data.code, token:data.token});
+        retryCount = 0;
+        message('');
+        el('net-lobby').hidden = true;
+        el('net-room').hidden = false;
+        label('net-back','离开房间');
+        label('net-status','已连接');
+        if (!dialog.open) canvas.focus({preventScroll:true});
+        if (!frameHandle) frameHandle = requestAnimationFrame(draw);
+      } else if (data.type === 'state' && handshake) {
+        if (verifyEntry) {
+          let matches=false;
+          try {
+            const actual=RainSave.fromWorld(data.world).entry;
+            matches=actual.room===verifyEntry.room && JSON.stringify(actual.results)===JSON.stringify(verifyEntry.results);
+          } catch { /* Older or incompatible service. */ }
+          verifyEntry=null;
+          if (!matches) {
+            send('leave');remember(null);clearTransport();state=handshake=null;
+            enter();message('房间服务未恢复所选检查点。请更新房间服务，或从第一站建房。');return;
+          }
+        }
+        receive(data);
+      } else if (data.type === 'error') {
+        message(data.message || '本次操作未完成。');
+        pendingMove = false;
+        previousSignature = '';
+        if (!handshake) {
+          rejection = data.message || '无法进入该房间。';
+          if (request.type==='resume' && ['bad-resume','room-gone'].includes(data.code)) remember(null);
+          ws.close();
+        } else updatePanel();
+      }
+    };
+    ws.onclose = () => {
+      if (generation !== epoch) return;
+      clearTimeout(connectTimer);
+      socket = handshake = null;
+      sources.clear();
+      label('net-status', '已断线');
+      if (rejection || retryCount >= 7 || !session || (!state && request.type !== 'resume')) {
+        if (state) {
+          closePanel(false);
+          state = previousSim = currentSim = view = null;
+          el('net-lobby').hidden = false;
+          el('net-room').hidden = true;
+          roomCheckpoint=null;refreshOrigins();
+          label('net-title','联机候车台');
+          label('net-back','返回主菜单');
+        }
+        message(rejection || '房间服务暂时无法连接。可重新连接，或返回主菜单离线游玩。');
+      } else {
+        const wait = Math.min(4000, 500 * 2 ** retryCount++);
+        message('连接中断，正在恢复自己的座位…');
+        retryTimer = setTimeout(() => connect({type:'resume', ...session}), wait);
+      }
+      lobbyControls();
+    };
+  }
+
+  function now() { return state ? state.now + Math.max(0, performance.now() - lastStateAt) : Date.now(); }
+  function participants(d) { return d && d.players.includes(state.seat); }
+  function activeDuel(d) { return d && (d.phase === 'choose' || d.phase === 'play'); }
+  function canMove() {
+    return Boolean(handshake && state && !state.world.completed && !dialog.open &&
+      !state.world.pendingSeatIds?.includes(state.seat) && !state.world.frozenSeatIds?.includes(state.seat) &&
+      !(activeDuel(state.duel) && participants(state.duel)));
+  }
+  function heldPacket(actions = []) {
+    const held = new Set(sources.values());
+    send('input', {left:held.has('left'), right:held.has('right'), down:held.has('down'),
+      attack:held.has('attack'), interact:held.has('interact'), actions});
+  }
+  function resetInput() {
+    if (!sources.size) return;
+    sources.clear();
+    heldPacket();
+  }
+  function press(key, source) {
+    if (!canMove() || sources.has(source)) return;
+    const first = !Array.from(sources.values()).includes(key);
+    sources.set(source,key);
+    const action = ['attack','brace','jump','dash','interact'].includes(key);
+    heldPacket(first && action ? [key] : []);
+  }
+  function release(source) {
+    if (sources.delete(source)) heldPacket();
+  }
+  window.addEventListener('keydown', event => {
+    if (section.hidden || document.activeElement !== canvas || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key === 'Escape') { event.preventDefault(); showPanel('team'); return; }
+    const action = keys[event.code];
+    if (!action || !canMove()) return;
+    event.preventDefault();
+    if (!event.repeat) press(action, event.code);
+  });
+  window.addEventListener('keyup', event => release(event.code));
+  window.addEventListener('blur', resetInput);
+  canvas.addEventListener('blur', resetInput);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) resetInput(); });
+  canvas.addEventListener('pointerdown', () => canvas.focus({preventScroll:true}));
+  el('net-controls').querySelectorAll('[data-control]').forEach(button => {
+    button.addEventListener('pointerdown', event => {
+      event.preventDefault();
+      canvas.focus({preventScroll:true});
+      button.setPointerCapture(event.pointerId);
+      press(button.dataset.control, event.pointerId);
+    });
+    ['pointerup','pointercancel','lostpointercapture'].forEach(name =>
+      button.addEventListener(name,event => release(event.pointerId)));
+  });
+  setInterval(() => {
+    if (sources.size && canMove()) heldPacket();
+    if (handshake && lastStateAt && performance.now() - lastStateAt > 6500 && document.visibilityState === 'visible') socket.close();
+  }, 350);
+
+  function receive(data) {
+    const changedStation = !state || state.world.roomIndex !== data.world.roomIndex;
+    const oldState = state;
+    state = data;
+    if (changedStation || data.world.completed!==oldState?.world.completed) {
+      try {
+        roomCheckpoint=RainSave.fromWorld(data.world);
+        if (!RainSave.saveRoom(roomCheckpoint)) message('联机检查点暂存在本页，关闭页面后会丢失。');
+      } catch {roomCheckpoint=null;message('当前房间未提供可保存的站台检查点。');}
+    }
+    const t = performance.now();
+    interval = Math.max(35, Math.min(140, t - receiveAt));
+    receiveAt = lastStateAt = t;
+    previousSim = changedStation ? null : currentSim;
+    currentSim = data.world.sim;
+    if (changedStation) view = {};
+    if (data.world.notice && data.world.notice !== oldState?.world.notice) {
+      label('net-toast',data.world.notice);
+      el('net-toast').hidden = false;
+      noticeUntil = t + 2700;
+    }
+    if (!canMove()) resetInput();
+    const d = state.duel;
+    const key = d ? [d.id,d.phase,d.round].join('/') : '';
+    if (key !== autoPhase) {
+      autoPhase = key;
+      pendingMove = false;
+      boardSelection = -1;
+      if (d && participants(d) && pane !== 'leave') {
+        showPanel('duel');
+      } else if (!d && pane === 'duel') closePanel();
+    }
+    if (key && !participants(d) && d.phase === 'invite' && pane === 'duel') closePanel();
+    if (data.world.completed && !oldState?.world.completed && pane !== 'leave') showPanel('finish');
+    if (dialog.open) updatePanel();
+    updateHud();
+  }
+
+  function draw(t) {
+    frameHandle = 0;
+    if (section.hidden) return;
+    if (currentSim && state && !document.hidden) {
+      const world = state.world;
+      const id = state.seat;
+      if (!renderer) renderer = new RainRenderer(canvas);
+      Object.assign(view,currentSim,currentSim.hints?.[id] || {},{
+        level:RainLevels[world.roomIndex], roomIndex:world.roomIndex, active:id
+      });
+      const alpha = Math.min(1,(t - receiveAt)/interval);
+      if (previousSim && alpha < 1) {
+        view.cats = currentSim.cats.map((cat,i) => {
+          const prev = previousSim.cats[i];
+          if (!prev || Math.hypot(cat.x-prev.x,cat.y-prev.y)>96) return cat;
+          return {...cat,x:prev.x+(cat.x-prev.x)*alpha,y:prev.y+(cat.y-prev.y)*alpha};
+        });
+      }
+      renderer.draw(view, currentSim.time + Math.min(.075,Math.max(0,(t-receiveAt)/1000)),
+        {reducedMotion:RainSave.data.prefs.reduced});
+      if (t - latencyClock > 200) {
+        updateClocks(); latencyClock = t;
+        if (t >= noticeUntil) el('net-toast').hidden = true;
+      }
+    }
+    frameHandle = requestAnimationFrame(draw);
+  }
+  const nums = ['一','二','三'];
+  function updateHud() {
+    const {world,seat,code} = state;
+    label('net-station','好友房 ' + code);
+    label('net-title','第' + nums[world.roomIndex] + '站 · ' + RainLevels[world.roomIndex].title);
+    const waiting = world.pendingSeatIds?.includes(seat);
+    const hint = currentSim.hints?.[seat];
+    const mission = waiting ? '等待猫咪到达安全点接管' : hint?.prompt || hint?.goalText || currentSim.goalText || RainLevels[world.roomIndex].objective;
+    label('net-objective', world.completed ? '三猫与芯片已登车' : mission);
+    const role = state.seats.map(s => {
+      const cat = currentSim.cats[s.id];
+      return (s.id===seat?'你 · ':'')+names[s.id]+' '+(cat?.hp ?? 0)+'♥' +
+        (cat?.parked?' · 对决':cat?.mode==='brace'?' · 接招':'')+(currentSim.chip?.carrier===s.id?' ◆':'')+(!s.connected?' · AI':'');
+    });
+    label('net-crew',role.join('　'));
+    const d = state.duel;
+    label('net-tools-btn',d ? (participants(d)?'我的对决':'旁观对决')+' / 队伍' : '队伍 / 挑战');
+    updateClocks();
+  }
+  function updateClocks() {
+    if (!state) return;
+    const time = now(), me = state.seat;
+    const related = (state.world.rewards || []).filter(r => r.expiresAt > time && (r.winner === me || r.loser === me));
+    el('net-perk').hidden = !related.length;
+    label('net-perk',related.map(r => (r.winner===me?'免伤 · '+names[r.loser]+' 的攻击':'反扣 · 攻击 '+names[r.winner]+' 自损一心')+
+      ' '+Math.ceil((r.expiresAt-time)/1000)+' 秒').join(' / '));
+    const timer = panel.querySelector('[data-clock]');
+    if (timer && state.duel) timer.textContent = Math.max(0,Math.ceil((state.duel.deadline-time)/1000))+' 秒';
+  }
+
+  function node(tag,text,cls) {
+    const n = document.createElement(tag);
+    if (text !== undefined) n.textContent = text;
+    if (cls) n.className = cls;
+    return n;
+  }
+  function btn(text,run,primary=false) {
+    const b=node('button',text,'online-btn'+(primary?' net-primary':''));
+    b.type='button';
+    b.addEventListener('click',run);
+    return b;
+  }
+  function row(...children) {
+    const n=node('div',undefined,'net-actions');n.append(...children);return n;
+  }
+  function showPanel(which) {
+    if (!state && which !== 'leave') return;
+    resetInput();
+    pane = which;
+    previousSignature = '';
+    if (!dialog.open) dialog.showModal();
+    el('net-tools-btn').setAttribute('aria-expanded','true');
+    updatePanel();
+  }
+  function closePanel(focus = true) {
+    pane = '';
+    previousSignature = '';
+    if (dialog.open) dialog.close();
+    el('net-tools-btn').setAttribute('aria-expanded','false');
+    if (focus && !el('net-room').hidden) canvas.focus({preventScroll:true});
+  }
+  function teamPanel() {
+    label('net-dlg-title','车站小队');
+    const invite = node('strong','邀请码　'+state.code);
+    const copy = btn('复制邀请码', async () => {
+      try { await navigator.clipboard.writeText(state.code); message('邀请码已复制。'); }
+      catch { message('把邀请码 '+state.code+' 发给朋友即可。'); }
+    });
+    panel.append(row(invite,copy));
+    const list=node('ul',undefined,'net-seats');
+    for (const s of state.seats) {
+      const line=node('li'), info=node('div');
+      info.append(node('b',names[s.id]+'　'),node('small',
+        [s.id===state.seat?'你':'',s.id===state.host?'房主':'',s.connected?(s.ready===false?'等待安全点':'已连接'):(s.occupied?'断线 · AI 接管':'AI 同伴')].filter(Boolean).join(' · ')));
+      line.append(info);
+      if (s.connected && s.id!==state.seat && !state.duel && !state.world.completed && s.ready!==false) {
+        line.append(btn('挑战 '+names[s.id],()=>send('challenge',{target:s.id})));
+      }
+      if (state.host===state.seat && !s.occupied && !state.world.completed && !activeDuel(state.duel)) {
+        const orders=node('div',undefined,'net-orders');
+        for (const [order,action] of [['跟随','follow'],['留守','wait'],['向左接','braceLeft'],['向右接','braceRight'],['出招','attack'],['互动','interact']]) {
+          orders.append(btn(order,()=>{heldPacket(['ai:'+s.id+':'+action]);closePanel();}));
+        }
+        line.append(orders);
+      }
+      list.append(line);
+    }
+    panel.append(list);
+    if (state.duel) panel.append(btn('查看对决',()=>showPanel('duel'),true));
+    panel.append(node('p','◆ 表示芯片。压板或出招之前先确认同伴朝向。'),btn('继续协作',()=>closePanel(),true));
+  }
+  function finishPanel() {
+    label('net-dlg-title','全线广播已送达');
+    panel.append(node('p','三只猫和录音芯片搭上了缆车。好友房已完成全部三站。'));
+    if (state.world.results?.length) {
+      const list=node('ol');
+      state.world.results.forEach((r,i)=>list.append(node('li',RainLevels[i].title+' · '+Math.floor(r.time || 0)+' 秒')));
+      panel.append(list);
+    }
+    if (roomCheckpoint) panel.append(btn('复制通关车票到单人',()=>beginCopy(roomCheckpoint)));
+    panel.append(btn('返回主菜单',endSession,true));
+  }
+  function duelPanel(d) {
+    if (!d) { teamPanel(); return; }
+    label('net-dlg-title', d.phase==='invite'?'车站挑战':d.phase==='finished'?'对决结束':d.phase==='cancelled'?'对决取消':'站台对决');
+    panel.append(node('p',names[d.players[0]]+'　'+d.score[0]+' : '+d.score[1]+'　'+names[d.players[1]],'net-score'));
+    const playing = participants(d), myId=state.seat;
+    const command = (type,other={}) => send(type,{id:d.id,round:d.round,...other});
+    const actions=node('div',undefined,'net-actions');
+    if (d.paused) {
+      panel.append(node('p','等待掉线选手重连，双方席位暂时保留。'));
+    } else if (d.phase==='invite') {
+      panel.append(node('p', names[d.players[0]]+' 邀请 '+names[d.players[1]]+' 进行三局两胜的对决。被挑战者先选项目，之后由上一局败者选择。'));
+      if (myId===d.players[1]) actions.append(btn('接受挑战',()=>command('answer',{accept:true}),true),btn('拒绝挑战',()=>command('answer',{accept:false})));
+      if (myId===d.players[0]) actions.append(btn('撤回挑战',()=>command('cancel')));
+    } else if (d.phase==='choose') {
+      appendLast(d);
+      panel.append(node('p','第 '+d.round+' 局 · '+names[d.chooser]+' 选择项目。'));
+      if (myId===d.chooser) for(const [game,title] of Object.entries(gameNames))
+        actions.append(btn(title,()=>command('choose',{game}),true));
+    } else if (d.phase==='play') {
+      appendLast(d);
+      panel.append(node('p','第 '+d.round+' 局 · '+gameNames[d.game]));
+      if (d.game==='rps') {
+        const submitted=d.submitted.includes(myId);
+        panel.append(node('p',submitted?'你已锁定手势，等待对手亮拳。':'双方暗中选择手势，同时揭晓。平局继续本项目。'));
+        if (playing) for(const [move,title] of Object.entries(hands)) {
+          const b=btn(title,()=>{pendingMove=command('move',{move});previousSignature='';updatePanel();},true);
+          b.disabled=submitted || pendingMove;
+          b.classList.add('net-hand'); actions.append(b);
+        }
+      } else if (d.game==='gomoku') {
+        panel.append(boardPanel(d,command));
+      }
+    } else if (d.phase==='finished') {
+      appendLast(d);
+      panel.append(node('p',names[d.winner]+' 赢得对决。接下来 120 秒内，败方攻击胜方时会自己失去一颗心。'));
+      actions.append(btn('返回协作',()=>closePanel(),true));
+    } else {
+      panel.append(node('p',d.reason || '本次对决已取消，队伍继续原行程。'));
+      actions.append(btn('返回协作',()=>closePanel(),true));
+    }
+    if (activeDuel(d) && playing) actions.append(btn('取消本场',()=>showPanel('cancel')));
+    if (d.phase==='invite'||activeDuel(d)) {
+      const deadline=node('p',d.paused?'重连保留时间　':'剩余时间　');
+      const value=node('strong');value.dataset.clock='';deadline.append(value);panel.append(deadline);
+    }
+    panel.append(actions);
+    panel.append(btn('查看队伍',()=>showPanel('team')));
+    if (!playing || d.phase==='invite') panel.append(btn('返回协作画面',()=>closePanel()));
+  }
+  function appendLast(d) {
+    if (!d.last) return;
+    const {winner,moves,game}=d.last;
+    const result=winner==null?'平局，胜场不变':names[winner]+' 获胜';
+    const reveal=game==='rps' && Array.isArray(moves)?' · '+moves.map(m=>hands[m]).join(' / '):'';
+    panel.append(node('p','上局：'+result+reveal));
+  }
+  function boardPanel(d,command) {
+    const area=node('div',undefined,'net-board-area'), board=node('div',undefined,'net-board');
+    board.setAttribute('role','group');
+    board.setAttribute('aria-label','九路五子棋棋盘');
+    const info=node('div');
+    const turn=d.turn===state.seat && !pendingMove && !d.paused;
+    const status=node('p',names[d.turn]+' 执'+(d.turn===d.chooser?'黑':'白')+'。横、竖或斜向连成五子获胜。');
+    const choice=node('p',undefined,'net-board-key');
+    const put=btn('确认落子',()=>{
+      if (!turn || boardSelection<0 || d.board[boardSelection]!==-1) return;
+      pendingMove=command('move',{move:{x:boardSelection%9,y:Math.floor(boardSelection/9)}});
+      previousSignature='';updatePanel();
+    },true);
+    const updateSelection=() => {
+      for(let i=0;i<board.children.length;i++) board.children[i].setAttribute('aria-pressed',String(i===boardSelection));
+      choice.textContent=boardSelection<0?'先选择交点，再确认落子。':'已选 '+(boardSelection%9+1)+' 列 '+(Math.floor(boardSelection/9)+1)+' 行';
+      put.disabled=!turn || boardSelection<0 || d.board[boardSelection]!==-1;
+    };
+    d.board.forEach((owner,i) => {
+      const b=node('button',undefined,'net-stone');b.type='button';
+      b.tabIndex=i===(boardSelection>=0?boardSelection:0)?0:-1;
+      b.dataset.cell=String(i);
+      if (owner!==-1) b.dataset.color=owner===d.chooser?'black':'white';
+      b.setAttribute('aria-label',(i%9+1)+' 列 '+(Math.floor(i/9)+1)+' 行，'+(owner===-1?'空位':names[owner]));
+      b.addEventListener('click',()=>{
+        if (!turn || owner!==-1) return;
+        boardSelection=i;
+        Array.from(board.children).forEach((cell,idx)=>cell.tabIndex=idx===i?0:-1);
+        updateSelection();
+      });
+      b.addEventListener('keydown',event=>{
+        const delta={ArrowLeft:-1,ArrowRight:1,ArrowUp:-9,ArrowDown:9}[event.key];
+        if (!delta) return;
+        event.preventDefault();
+        const other=board.children[Math.max(0,Math.min(80,i+delta))];
+        b.tabIndex=-1;other.tabIndex=0;other.focus({preventScroll:true});
+      });
+      board.append(b);
+    });
+    updateSelection();
+    info.append(status,choice,put);area.append(board,info);return area;
+  }
+  function updatePanel() {
+    if (!dialog.open || !pane || !state) return;
+    const d=state.duel;
+    const revision=d ? [d.id,d.phase,d.round,d.turn,d.board?.join(','),d.submitted?.join(',')].join('/') : '';
+    if (pendingRevision!==revision) {
+      pendingRevision=revision;pendingMove=false;boardSelection=-1;
+    }
+    const signature=JSON.stringify([pane,state.seats,state.host,state.world.completed,d,pendingMove]);
+    if (signature===previousSignature) return;
+    previousSignature=signature;
+    panel.replaceChildren();
+    dialog.dataset.board=String(pane==='duel' && d?.phase==='play' && d.game==='gomoku');
+    if (pane==='leave') {
+      label('net-dlg-title','离开这个房间？');
+      panel.append(node('p','离开将释放你的座位，其他队员可以继续行程。'),row(btn('继续留在房间',()=>closePanel(),true),btn('确认离开',endSession)));
+      if (roomCheckpoint) panel.append(btn('从联机检查点转入单人',()=>beginCopy(roomCheckpoint)));
+    } else if (pane==='copy' && proposedCopy) {
+      label('net-dlg-title','复制到单人副本？');
+      panel.append(node('p',copySummary(proposedCopy)+' 确认后离开当前房间。'),
+        row(btn('取消',()=>showPanel('leave')),btn('确认复制并进入单人',acceptCopy,true)));
+    } else if (pane==='cancel') {
+      if (!activeDuel(d)) {showPanel(d?'duel':'team');return;}
+      label('net-dlg-title','取消本场对决？');
+      panel.append(node('p','双方回到协作，未分胜负的对决没有赛后权益。'),row(btn('继续比赛',()=>showPanel('duel'),true),btn('确认取消',()=>send('cancel',{id:d.id}))));
+    } else if (pane==='team') teamPanel();
+    else if (pane==='finish') finishPanel();
+    else duelPanel(d);
+    updateClocks();
+  }
+
+  el('online-start').addEventListener('click',enter);
+  el('net-create').addEventListener('click',createRoom);
+  el('net-import').addEventListener('click',()=>beginCopy(RainSave.readRoom()));
+  el('net-copy-cancel').addEventListener('click',()=>{proposedCopy=null;el('net-copy-confirm').hidden=true;el('net-import').focus();});
+  el('net-copy-accept').addEventListener('click',acceptCopy);
+  el('net-resume').addEventListener('click',()=>{if (session) connect({type:'resume',...session});});
+  function joinByCode() {
+    const field = el('net-code');
+    const code = field.value.trim().toUpperCase();
+    if (el('net-join').disabled || !field.reportValidity()) return;
+    if (code) connect({type:'join',code});
+  }
+  el('net-join').addEventListener('click',joinByCode);
+  el('net-code').addEventListener('keydown',event=>{
+    if (event.key === 'Enter' && !event.isComposing) {
+      event.preventDefault();
+      joinByCode();
+    }
+  });
+  el('net-back').addEventListener('click',()=>state?showPanel('leave'):returnHome());
+  el('net-tools-btn').addEventListener('click',()=>showPanel(state?.duel?'duel':state?.world.completed?'finish':'team'));
+  el('net-close').addEventListener('click',()=>closePanel());
+  dialog.addEventListener('cancel',event=>{event.preventDefault();closePanel();});
 })();
 </script>
 </body></html>
