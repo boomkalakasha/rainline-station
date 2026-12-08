@@ -1,0 +1,28 @@
+schemaVersion: 1
+project:
+  name: rainline-station
+  languages: [en, zh-CN]
+target:
+  requiredFiles: [README.en.md, README.md, LICENSE, SECURITY.md]
+  readme: README.en.md
+  readmeZh: README.md
+license:
+  decision: approved
+privacy:
+  scanReachableHistory: true
+  forbiddenPatterns: []
+brand:
+  mode: none
+  profile: null
+git:
+  flow: github-flow
+  commits: conventional-commits
+release:
+  versioning: semver
+  immutable: true
+evidence:
+  requireLocal: true
+  requirePublicHost: true
+integrations:
+  gitleaks: required
+  reuse: required
