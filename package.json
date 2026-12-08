@@ -1,0 +1,16 @@
+{
+  "name": "rainline-station",
+  "version": "1.0.0",
+  "private": true,
+  "description": "雨线三猫 · 借你一爪，本地单人车站篇",
+  "scripts": {
+    "build": "node build.cjs",
+    "start": "node serve.cjs",
+    "test": "node --test tests/mechanics.test.cjs tests/save.test.cjs",
+    "test:browser": "node tests/interface.cjs && node tests/campaign-ui.cjs && node tests/site-release.cjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}

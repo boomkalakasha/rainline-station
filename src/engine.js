@@ -1,0 +1,425 @@
+(() => {
+  'use strict';
+  const TITLES=['Goldie','Bailey','Boss'];
+  const WALK=[225,251,226],RANGE=[117,119,150];
+  const GRAVITY=1410, JUMP=467;
+  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+  const approach=(x,y,d)=>x<y?Math.min(y,x+d):Math.max(y,x-d);
+  const copyList=items=>(items||[]).map(v=>({...v}));
+  const near=(a,b,dx,dy)=>Math.abs(a.x-b.x)<=dx && Math.abs(a.y-b.y)<=dy;
+
+  class RainGame {
+    constructor(roomIndex=0,onEvent=()=>{}) {
+      this.roomIndex=clamp(Math.trunc(Number(roomIndex)||0),0,window.RainLevels.length-1);
+      this.level=window.RainLevels[this.roomIndex];
+      this.onEvent=onEvent;
+      this.trainBonus=0;
+      this.reset(false);
+    }
+    setTrainBonus(seconds) {
+      this.trainBonus=clamp(Number(seconds)||0,0,12);
+      if(this.roomIndex===2) this.trainLeft=Math.max(0,this.level.firstTrainSeconds+this.trainBonus-this.time);
+    }
+    reset(announce=true) {
+      const l=this.level;
+      this.active=this.roomIndex===2?2:0;
+      this.time=0;this.damage=0;this.rescues=0;this.cleared=false;
+      this.effects=[];this.gates={bridge:false};
+      this.platforms=l.platforms.filter(p=>!p.gate);
+      this.cats=l.spawns.map(([x,y,face],id)=>({
+        id,name:TITLES[id],x,y,face,vx:0,vy:0,hp:3,mode:(this.roomIndex===0&&id===2)||this.roomIndex===2?'wait':'follow',
+        grounded:true,state:'idle',invuln:0,attackTime:0,charge:0,charging:false,cooldown:0,
+        stun:0,flight:0,slide:0,dash:0,dashCooldown:0,returnGrace:0,hang:null,coyote:.10,jumpBuffer:0,safe:{x,y},naturalDown:false,
+        reviveProgress:0,explicitFollow:false
+      }));
+      this.chip={carrier:0,x:this.cats[0].x,y:this.cats[0].y};
+      this.crates=copyList(l.crates).map(v=>({...v,vx:0,home:v.x}));
+      this.plates=copyList(l.plates).map(v=>({...v,pressed:false}));
+      this.switches=copyList(l.switches).map(v=>({...v,on:false}));
+      this.hazards=copyList(l.hazards).map(v=>({...v,origin:v.x,active:false,phase:0}));
+      this.exitCount=0;this.firstTrain=this.roomIndex===2;this.trainLeft=this.roomIndex===2?l.firstTrainSeconds+this.trainBonus:0;
+      this.reservation=false;this.route='';this.lastHint=-20;this.holdLock=0;this.reviveTarget=-1;
+      this.goalText=l.objective;this.prompt='';this.trajectory=[];this.risk=[];this.previous={};this.failTime=0;
+      this._hud();
+      if(announce)this._note('已回到本房检查点。');
+    }
+    _note(text) { this.onEvent('notice',text); }
+    _sfx(sound) { this.onEvent('sound',sound); }
+    _fx(type,x,y,id=-1,face=1,life=.42) {
+      this.effects.push({type,x,y,id,face,life,maxLife:life});
+      if(this.effects.length>55)this.effects.shift();
+    }
+    get current() {return this.cats[this.active];}
+    action(name,arg) {
+      if(this.cleared)return false;
+      let c=this.current;
+      if(name==='command'&&arg&&typeof arg==='object'){
+        const target=arg.cat;
+        if(!Number.isInteger(target)||target<0||target>2)return false;
+        c=this.cats[target];arg=arg.order;
+      }
+      if(name==='reset'){this.reset();return true;}
+      if(name==='switch') {
+        const id=Number(arg);
+        if(!Number.isInteger(id)||id<0||id>2||id===this.active)return false;
+        if(c.charging)this._cancelCharge(c);
+        if(c.mode==='follow'&&!c.explicitFollow)c.mode='wait';
+        this.active=id;this._sfx('switch');this._hud();return true;
+      }
+      if(name==='regroup') {
+        for(const a of this.cats)if(a.hp>0){a.mode='follow';a.explicitFollow=true;}
+        this._note('伙伴已收到集合指令。');return true;
+      }
+      if(c.hp<=0) {this._note('这只猫需要救援。切换同伴，靠近后按住 E。');return false;}
+      if(name==='command'){
+        if(!['follow','wait','braceLeft','braceRight'].includes(arg))return false;
+        if(String(arg).startsWith('brace')){
+          if(!c.grounded||c.stun>0||c.flight>0){this._note('落地站稳后才能接招。');return false;}
+          c.face=arg==='braceLeft'?-1:1;c.mode='brace';c.vx=0;this._cancelCharge(c);
+        }else{c.mode=arg;c.explicitFollow=arg==='follow';}
+        this._sfx('order');this._hud();return true;
+      }
+      if(name==='brace') {
+        if(c.mode==='brace'){c.mode='wait';this._sfx('order');this._hud();return true;}
+        return this.action('command',c.face>0?'braceRight':'braceLeft');
+      }
+      if(name==='jump') {
+        if(c.hang){this._climb(c);return true;}
+        if(c.mode==='brace'||c.stun>0)return false;
+        c.jumpBuffer=.13;
+        return true;
+      }
+      if(name==='dash') {
+        if(!c.grounded||c.mode==='brace'||c.stun>0||c.hang||c.flight>0||c.slide>0||c.dashCooldown>0)return false;
+        c.dash=.17;c.dashCooldown=.72;c.vx=c.face*(WALK[c.id]+135);this._cancelCharge(c);
+        this._fx('dash',c.x,c.y-10,c.id,c.face,.25);this._sfx('slide');return true;
+      }
+      if(name==='attack') {
+        if(c.cooldown>0 || c.stun>0 || c.flight>0 || c.mode==='brace'||c.hang)return false;
+        if(c.id===0){if(!c.charging){c.charging=true;c.charge=0;} return true;}
+        this._strike(c);return true;
+      }
+      if(name==='interact'){
+        if(this.holdLock>0)return false;
+        const completed=this._interact(c);
+        if(completed)this.holdLock=Math.max(this.holdLock,.16);
+        return completed;
+      }
+      return false;
+    }
+    _cancelCharge(c){c.charging=false;c.charge=0;}
+    _floor(x,y,tolerance=4) {
+      return this.platforms.find(p=>x>=p.x-2&&x<=p.x+p.w+2&&Math.abs(y-p.y)<=tolerance);
+    }
+    _stair(c){return this.level.ladders.find(l=>(!l.gate||this.gates[l.gate])&&Math.abs(c.x-l.x)<53&&Math.abs(c.y-l.y)<25);}
+    _ladder(c,l) {
+      Object.assign(c,{x:l.topX,y:l.topY,vx:0,vy:0,grounded:true,hang:null,flight:0,slide:0,dash:0,stun:0,coyote:.1});
+      c.safe={x:c.x,y:c.y};this._fx('land',c.x,c.y,c.id);this._sfx('jump');
+    }
+    _climb(c) {
+      if(!c.hang)return;
+      const ledge=c.hang;
+      c.x=clamp(c.x,ledge.x+18,ledge.x+ledge.w-18);c.y=ledge.y;c.vy=0;c.vx=0;c.grounded=true;c.hang=null;c.flight=0;
+      c.safe={x:c.x,y:c.y};this._sfx('grab');
+    }
+    _onExit(c){
+      const e=this.level.exit;
+      return c.hp>0&&c.grounded&&c.x>=e.x-4&&c.x<=e.x+e.w+4&&Math.abs(c.y-e.y)<16;
+    }
+    _reviveNear(c){return this.cats.find(o=>o.id!==c.id&&o.hp===0&&near(c,o,76,57));}
+    _pickupNear(c){return this.chip.carrier===-1&&near(c,this.chip,62,57);}
+    _catchable(c){
+      if(c.id!==1||!c.grounded)return null;
+      const deck=this._floor(c.x,c.y);
+      if(!deck||deck.kind==='net')return null;
+      const left=c.x-deck.x<48,right=deck.x+deck.w-c.x<48;
+      if(!left&&!right)return null;
+      return this.cats.filter(o=>o!==c&&o.hp>0&&o.y-c.y>12&&o.y-c.y<145&&
+        ((left&&o.x<deck.x+10&&o.x>deck.x-72)||(right&&o.x>deck.x+deck.w-10&&o.x<deck.x+deck.w+72))
+      ).sort((a,b)=>Math.abs(a.y-c.y)-Math.abs(b.y-c.y))[0]||null;
+    }
+    _interact(c) {
+      if(c.hang){this._climb(c);return true;}
+      if(this._reviveNear(c)){this._note('按住 E 扶起同伴。');return true;}
+      if(this._pickupNear(c)){
+        this.chip.carrier=c.id;this._fx('chip',c.x,c.y-35,c.id);this._sfx('chip');this._hud();return true;
+      }
+      const catchCat=this._catchable(c);
+      if(catchCat){
+        const deck=this._floor(c.x,c.y);
+        catchCat.x=clamp(c.x+Math.sign(c.x-catchCat.x)*22,deck.x+16,deck.x+deck.w-16);
+        catchCat.y=deck.y;catchCat.safe={x:catchCat.x,y:deck.y};
+        Object.assign(catchCat,{grounded:true,flight:0,stun:0,slide:0,vx:0,vy:0,hang:null,mode:'wait'});
+        this._fx('rescue',c.x,c.y-20,c.id,c.face);this._sfx('grab');this._note('Bailey 抓住 '+catchCat.name+'，把它拉上了平台。');return true;
+      }
+      const lever=this.switches.find(s=>near(c,s,61,38));
+      if(lever&&!this.gates.bridge){
+        if(c.id!==1){this._note('拉环藏在护罩里，换 Bailey 操作。');return false;}
+        lever.on=true;this.route=lever.id;
+        this._open(lever.id==='canopy'?'雨棚捷径已开启，检修梯与连接桥已锁定。':'维修手闸已打开，靠近梯子按 E 回到上层。');return true;
+      }
+      if(this._onExit(c)){
+        if(!this.gates.bridge){this._note('先解除本房的门锁。');return false;}
+        this._hud();
+        if(this.exitCount!==3){this._note('出口需要三只猫到齐。切换或指挥落后的同伴跟随。');return false;}
+        if(this.chip.carrier<0){this._note('芯片留在路上，找到发光的芯片后按 E。');return false;}
+        this.cleared=true;this._sfx('clear');
+        this.onEvent('clear',{time:this.time,damage:this.damage,rescues:this.rescues,firstTrain:this.roomIndex===2&&this.firstTrain,route:this.route,reservation:this.reservation});
+        return true;
+      }
+      const ladder=this._stair(c);
+      if(ladder&&c.grounded){this._ladder(c,ladder);this.holdLock=.24;return true;}
+      if(this.chip.carrier===c.id) {
+        const other=this.cats.filter(o=>o!==c&&o.hp>0&&o.grounded&&near(c,o,68,32)).sort((a,b)=>Math.abs(a.x-c.x)-Math.abs(b.x-c.x))[0];
+        if(other&&c.grounded){
+          this.chip.carrier=other.id;this._fx('chip',other.x,other.y-39,other.id);this._sfx('chip');
+          this._note('芯片已交给 '+other.name+'。');this.holdLock=.28;return true;
+        }
+      }
+      return false;
+    }
+    _open(text) {
+      if(this.gates.bridge)return;
+      this.gates.bridge=true;this.platforms=this.level.platforms.filter(p=>!p.gate||this.gates[p.gate]);
+      for(const o of this.cats)if(o.hp>0){o.mode='follow';o.explicitFollow=true;}
+      this._fx('gate',this.level.exit.x,this.level.exit.y,-1,1,.75);this._sfx('gate');this._note(text);this._hud();
+    }
+    _inRange(c,o){
+      if(o===c||o.hp===0)return false;
+      const delta=(o.x-c.x)*c.face,range=RANGE[c.id]+(c.id===0?22*c.charge/.48:0);
+      return Math.abs(o.y-c.y)<(c.id===2?102:76)&&(c.id===2?Math.abs(delta)<=range:delta>=-6&&delta<=range);
+    }
+    _ready(c,o){const d=Math.sign(o.x-c.x)||c.face;return o.mode==='brace'&&o.grounded&&o.face===-d&&o.stun<=0;}
+    _launch(c,o) {
+      const dir=Math.sign(o.x-c.x)||c.face;
+      let speed=[467+45*c.charge/.48,420,441][c.id];
+      if(c.id===2&&Math.floor(this.time/.56)%3===1)speed+=19;
+      return {vx:dir*speed,vy:[-506,-465,-485][c.id]};
+    }
+    _strike(c) {
+      c.attackTime=c.id===2?.36:.28;c.cooldown=[.48,.5,.69][c.id];c.hang=null;
+      this._fx(['swipe','slide','pulse'][c.id],c.x,c.y-17,c.id,c.face,c.attackTime);this._sfx(['swipe','slide','pulse'][c.id]);
+      if(c.id===1){c.slide=.42;c.vx=c.face*410;}
+      for(const o of this.cats){
+        if(!this._inRange(c,o))continue;
+        const dir=Math.sign(o.x-c.x)||c.face;
+        if(this._ready(c,o)) {
+          const v=this._launch(c,o);
+          Object.assign(o,v,{mode:'wait',grounded:false,flight:1.12,hang:null,stun:0,slide:0,coyote:0});
+          this._fx('relay',o.x,o.y-22,o.id,dir,.55);this._sfx('relay');this._note('接力成功 · '+o.name+' 起跳！');
+        }else this._hurt(o,dir,'friendly');
+      }
+      for(const b of this.crates){
+        const d=(b.x-c.x)*c.face;
+        if(Math.abs(b.y-c.y)<65&&(c.id===2?Math.abs(d)<=150:d>=-12&&d<=RANGE[c.id]+18)){
+          b.vx=(Math.sign(b.x-c.x)||c.face)*[330,256,302][c.id];this._fx('hit',b.x,b.y-10,c.id,Math.sign(b.vx));
+        }
+      }
+      this._cancelCharge(c);this._hud();
+    }
+    _hurt(c,d,cause) {
+      if(c.hp<=0||c.invuln>0)return;
+      c.hp--;this.damage++;this._cancelCharge(c);
+      const resumeFollowing=cause==='scanner'&&c.mode==='follow';
+      Object.assign(c,{invuln:1.1,stun:.28,flight:0,slide:0,dash:0,mode:resumeFollowing?'follow':'wait',hang:null});
+      c.vx=d*215;c.vy=-168;c.grounded=false;this._fx('hit',c.x,c.y-23,c.id,d);this._sfx('hit');
+      if(c.hp===0){
+        c.naturalDown=cause!=='friendly';c.state='down';c.vx=0;c.vy=0;c.grounded=true;c.x=c.safe.x;c.y=c.safe.y;
+        if(this.chip.carrier===c.id){this.chip={carrier:-1,x:c.x,y:c.y};}
+        this._note(c.name+' 倒下了，切换同伴靠近并按住 E 救援。');
+      }else if(cause==='friendly')this._note(c.name+' 被误伤。面向出招者按 K 可以借力。');
+    }
+    _fall(c) {
+      c.invuln=0;this._hurt(c,0,'fall');
+      Object.assign(c,{x:c.safe.x,y:c.safe.y,vx:0,vy:0,stun:0,grounded:true,flight:0,slide:0,dash:0,hang:null,returnGrace:.55});
+      c.invuln=1.15;this._fx('splash',c.x,c.y,c.id);
+      if(this.chip.carrier===c.id){this.chip={carrier:-1,x:c.x,y:c.y};this._note('落水掉落了芯片，靠近发光处按 E 拾起。');}
+    }
+    _ai(c,dt) {
+      if(c.mode!=='follow'||c.hp<=0||c.flight>0)return 0;
+      const lead=this.current;if(lead.hp<=0)return 0;
+      let target=lead.x-lead.face*(31+24*(c.id===((this.active+1)%3)?0:1));
+      if(this._onExit(lead))target=this.level.exit.x+47+51*c.id;
+      if(c.y>lead.y+55&&this.gates.bridge){
+        const candidates=this.level.ladders.filter(l=>(!l.gate||this.gates[l.gate])&&Math.abs(l.y-c.y)<24&&Math.abs(l.topY-lead.y)<35);
+        const next=candidates.sort((a,b)=>Math.abs(c.x-a.x)-Math.abs(c.x-b.x))[0];
+        if(next){target=next.x;if(c.grounded&&Math.abs(c.x-target)<12){this._ladder(c,next);return 0;}}
+      }
+      if(c.grounded&&c.y+55<lead.y&&this.gates.bridge&&this._floor(c.x,c.y)?.kind==='ledge'){
+        target=this.level.platforms.find(p=>p.kind==='ledge').x-38;
+      }
+      const dx=target-c.x;if(Math.abs(dx)<8)return 0;
+      const dir=Math.sign(dx);
+      if(c.grounded&&!this._floor(c.x+dir*17,c.y)) {
+        // After opening the gate, the canopy is directly above safe walkable deck.
+        const safeDrop=this.gates.bridge&&this._floor(c.x,c.y)?.kind==='ledge'&&this.platforms.some(p=>p.y>c.y&&p.y-c.y<110&&c.x+dir*22>=p.x&&c.x+dir*22<=p.x+p.w);
+        if(!safeDrop)return 0;
+      }
+      if(c.grounded&&this.hazards.some(h=>h.active&&Math.abs(c.y-h.y)<45&&Math.abs(c.x+dir*18-h.x)<h.w/2&&Math.abs(c.x-h.x)>h.w/2))return 0;
+      return dir;
+    }
+    _move(c,dt,held) {
+      if(c.hp<=0){c.state='down';return;}
+      c.invuln=Math.max(0,c.invuln-dt);c.cooldown=Math.max(0,c.cooldown-dt);
+      c.stun=Math.max(0,c.stun-dt);c.attackTime=Math.max(0,c.attackTime-dt);c.slide=Math.max(0,c.slide-dt);
+      c.dash=Math.max(0,c.dash-dt);c.dashCooldown=Math.max(0,c.dashCooldown-dt);
+      c.flight=Math.max(0,c.flight-dt);c.jumpBuffer=Math.max(0,c.jumpBuffer-dt);
+      c.coyote=c.grounded?.11:Math.max(0,c.coyote-dt);
+      const controlled=c.id===this.active;
+      let dir=controlled?(Number(!!held.right)-Number(!!held.left)):this._ai(c,dt);
+      if(c.returnGrace>0){
+        c.returnGrace=dir?Math.max(0,c.returnGrace-dt):0;
+        if(c.returnGrace>0)dir=0;
+      }
+      if(c.charging){
+        c.charge=Math.min(.48,c.charge+dt);
+        if(!controlled||!held.attack||c.charge>=.48)this._strike(c);
+      }
+      if(c.hang){
+        if(!controlled||held.up||held.jump){this._climb(c);}
+        else if(held.down){c.hang=null;c.x-=c.face*24;c.grounded=false;c.vy=60;}
+        else {c.state='hang';return;}
+      }
+      if(c.mode==='brace'&&c.grounded){c.vx=0;c.jumpBuffer=0;}
+      else if(c.stun<=0&&c.slide<=0&&c.dash<=0){
+        if(c.flight>0){
+          if(controlled&&dir)c.vx=clamp(c.vx+dir*95*dt,-550,550);
+        }else{
+          if(dir)c.face=dir;
+          c.vx=approach(c.vx,dir*WALK[c.id]*(c.charging?.42:1),dt*(c.grounded?1950:1060));
+        }
+      }
+      if(c.jumpBuffer>0&&c.coyote>0&&c.mode!=='brace'&&c.stun<=0){
+        if(c.dash>0){c.dash=0;c.vx=clamp(c.vx,-WALK[c.id],WALK[c.id]);}
+        c.vy=-JUMP;c.grounded=false;c.coyote=0;c.jumpBuffer=0;c.y-=1;this._sfx('jump');this._fx('land',c.x,c.y,c.id,c.face,.18);
+      }
+      const oldX=c.x,oldY=c.y,oldGrounded=c.grounded;
+      if(c.dash>0&&(!c.grounded||!this._floor(c.x+c.face*9,c.y))){
+        c.dash=0;c.vx=clamp(c.vx,-WALK[c.id],WALK[c.id]);
+      }
+      c.x=clamp(c.x+c.vx*dt,16,this.level.width-16);
+      if(c.dash>0)for(const b of this.crates){
+        if(Math.abs(c.y-b.y)<15&&(b.x-c.x)*c.face>=0&&(b.x-c.x)*c.face<b.w/2+19){
+          b.vx=c.face*Math.max(Math.abs(b.vx),85);
+        }
+      }
+      const wall=this.level.wall;
+      if(wall&&c.y>wall.y+16&&c.y<=wall.y+wall.h+44&&!this.gates.bridge) {
+        const inside=c.x>wall.x-11&&c.x<wall.x+wall.w+11;
+        const canCrawl=c.id===1&&(c.slide>0||c.tunnelPass)&&c.y>=451;
+        if(inside&&canCrawl)c.tunnelPass=true;
+        else if(inside){c.x=oldX<=wall.x?wall.x-12:oldX>=wall.x+wall.w?wall.x+wall.w+12:oldX;c.vx=0;}
+        if(!inside)c.tunnelPass=false;
+      }else c.tunnelPass=false;
+      c.vy=Math.min(790,c.vy+GRAVITY*dt);c.y+=c.vy*dt;c.grounded=false;
+      if(c.vy>=0){
+        const possible=this.platforms.filter(p=>c.x>=p.x-2&&c.x<=p.x+p.w+2&&oldY<=p.y+2&&c.y>=p.y).sort((a,b)=>a.y-b.y);
+        const p=possible[0];
+        if(p){
+          c.y=p.y;c.vy=0;c.grounded=true;
+          if(!oldGrounded){this._fx('land',c.x,c.y,c.id,c.face,.25);if(controlled||c.flight>0)this._sfx('land');}
+          c.flight=0;
+          if(p.kind!=='net'&&p.w>=44&&c.x>=p.x+14&&c.x<=p.x+p.w-14&&!this.hazards.some(h=>Math.abs(c.x-h.x)<h.w/2+21&&Math.abs(c.y-h.y)<20)){
+            c.safe={x:c.x,y:c.y};
+          }
+        }
+      }
+      if(!c.grounded&&c.id===1&&c.vy>=-85&&c.stun<=0&&!held.down){
+        const ledge=this.platforms.find(p=>p.kind==='ledge'&&Math.abs(c.y-p.y)<49&&(Math.abs(c.x-p.x)<17||Math.abs(c.x-(p.x+p.w))<17));
+        if(ledge){c.hang=ledge;c.flight=0;c.x=c.x<ledge.x+ledge.w/2?ledge.x-6:ledge.x+ledge.w+6;c.y=ledge.y+27;c.vx=0;c.vy=0;this._sfx('grab');}
+      }
+      if(c.y>this.level.height+46)this._fall(c);
+      c.state=c.hp===0?'down':c.hang?'hang':c.stun>0?'hurt':c.attackTime>0||c.charging?'attack':c.mode==='brace'&&c.grounded?'brace':!c.grounded?'jump':Math.abs(c.vx)>16?'run':'idle';
+      if(oldX!==c.x&&this.level.reservation&&!this.reservation&&this.chip.carrier===c.id&&c.stun>0&&oldX<this.level.reservation.x&&c.x>=this.level.reservation.x){
+        this.reservation=true;this._sfx('gate');this._note('芯片擦线检票！末班车将额外停靠 9 秒。');
+      }
+    }
+    _world(dt,held){
+      this.time+=dt;this.holdLock=Math.max(0,this.holdLock-dt);
+      for(const h of this.hazards){
+        const phase=(this.time%h.period)/h.period;h.phase=phase;h.active=phase>=.68&&phase<.88;
+        h.x=h.origin+h.travel*(.5-.5*Math.cos(2*Math.PI*phase));
+      }
+      for(const c of this.cats)this._move(c,dt,held);
+      for(const b of this.crates){
+        b.x=clamp(b.x+b.vx*dt,b.w/2,this.level.width-b.w/2);b.vx*=Math.exp(-dt*2.55);
+        // The two emergency loads ride captive rails so a box cannot be lost.
+        if(this.roomIndex===2)b.x=b.home<700?clamp(b.x,393,555):clamp(b.x,885,1064);
+        if(this.roomIndex===0)b.x=clamp(b.x,25,390);
+        if(Math.abs(b.vx)<1)b.vx=0;
+      }
+      for(const h of this.hazards)if(h.active)for(const c of this.cats){
+        if(c.hp>0&&Math.abs(c.x-h.x)<h.w/2&&Math.abs(c.y-h.y)<48)this._hurt(c,Math.sign(c.x-h.x)||1,'scanner');
+      }
+      for(const p of this.plates){
+        p.pressed=(p.auxiliary?this.crates:this.cats.filter(c=>c.hp>0&&c.grounded)).some(o=>o.x>=p.x&&o.x<=p.x+p.w&&Math.abs(o.y-p.y)<9);
+      }
+      if(!this.gates.bridge){
+        if(this.roomIndex===0&&this.plates[0].pressed){this.route='signal';this._open('信号踏板接通！断桥已落下，全员可以通过。');}
+        if(this.roomIndex===2){
+          const [l,r,al,ar]=this.plates;
+          if((l.pressed||al.pressed)&&(r.pressed||ar.pressed)){
+            this.route=(l.pressed&&r.pressed)?'duet':'weights';this._open(this.route==='duet'?'双拍接力成功！登车桥已锁定。':'配重锁住道岔！登车桥已开启。');
+          }
+        }
+      }
+      if(held.interact&&this.current.hp>0){
+        const target=this._reviveNear(this.current);
+        if(target){
+          this.reviveTarget=target.id;target.reviveProgress+=dt;
+          if(target.reviveProgress>=.55){
+            target.hp=1;target.invuln=1.8;target.mode='follow';target.explicitFollow=true;target.reviveProgress=0;target.state='idle';
+            if(target.naturalDown){this.rescues=1;target.naturalDown=false;}
+            this._sfx('rescue');this._fx('rescue',target.x,target.y-22,target.id);this._note(target.name+' 站起来了。');
+          }
+        } else this.reviveTarget=-1;
+      }else this.reviveTarget=-1;
+      this.cats.forEach(c=>{if(c.id!==this.reviveTarget)c.reviveProgress=0;});
+      if(this.chip.carrier>=0){const c=this.cats[this.chip.carrier];this.chip.x=c.x;this.chip.y=c.y-26;}
+      if(this.roomIndex===2){
+        this.trainLeft=Math.max(0,this.level.firstTrainSeconds+this.trainBonus-this.time);
+        if(this.trainLeft===0&&this.firstTrain){this.firstTrain=false;this._note('首班已离站。下一班等你们到齐，配重轨和登车桥继续工作。');this._sfx('depart');}
+      }
+      this.effects.forEach(e=>e.life-=dt);this.effects=this.effects.filter(e=>e.life>0);
+      if(this.cats.every(c=>c.hp===0)){
+        this.failTime+=dt;
+        if(this.failTime>.8){const lost=this.damage;this.reset(false);this.onEvent('wipe',{damage:lost});this._note('全队休整，已返回入房检查点。');}
+      }
+    }
+    step(dt,held={}) {
+      if(this.cleared||!Number.isFinite(dt)||dt<=0)return;
+      // The host can provide buttons as held inputs, one-shot actions, or both.
+      for(const key of ['jump','attack','interact','dash'])if(held[key]&&!this.previous[key])this.action(key);
+      this.previous={jump:!!held.jump,attack:!!held.attack,interact:!!held.interact,dash:!!held.dash};
+      if(this.cleared)return;
+      const available=Math.min(dt,.12),parts=Math.ceil(available/(1/120));
+      for(let k=0;k<parts;k++)this._world(available/parts,held);
+      this._hud();
+    }
+    _hud() {
+      const c=this.current;
+      this.exitCount=this.cats.filter(o=>this._onExit(o)).length;
+      this.goalText=this.gates.bridge?'带齐三只猫和芯片，到右侧出口按 E。':this.level.objective;
+      this.prompt='';
+      if(c.hp===0)this.prompt='切换可行动的猫，靠近倒地同伴按住 E 救援';
+      else if(this._reviveNear(c))this.prompt='按住 E 扶起同伴';
+      else if(this._pickupNear(c))this.prompt='E 拾起芯片';
+      else if(this._catchable(c))this.prompt='E 伸爪拉上同伴';
+      else if(c.hang)this.prompt='空格 攀上白檐 · ↓ 松爪';
+      else if(!this.gates.bridge&&this.switches.some(s=>near(c,s,61,38)))this.prompt='E 拉动手闸';
+      else if(this._onExit(c))this.prompt=this.exitCount===3&&this.gates.bridge?'E 插入芯片 · 全员出发':'全员集合 '+this.exitCount+'/3';
+      else if(this._stair(c))this.prompt='E 攀梯';
+      else if(c.mode==='brace')this.prompt='接招就绪 · K 解除';
+      else if(this.chip.carrier===c.id&&this.cats.some(o=>o!==c&&o.hp>0&&o.grounded&&near(c,o,68,32)))this.prompt='E 将芯片交给同伴';
+      if(this.roomIndex===2&&!this.gates.bridge&&c.y>460)this.goalText='将下层两只配重推上黄铜轨，或从梯子返回双月台。';
+      this.trajectory=[];this.risk=[];
+      for(const o of this.cats){
+        if(!this._inRange(c,o))continue;
+        if(!this._ready(c,o)){this.risk.push(o.id);continue;}
+        const v=this._launch(c,o);
+        for(let k=1;k<=12;k++){const t=k*.054;this.trajectory.push({x:o.x+t*v.vx,y:o.y-18+t*v.vy+.5*GRAVITY*t*t,cat:o.id});}
+      }
+    }
+  }
+  window.RainGame=RainGame;
+})();
