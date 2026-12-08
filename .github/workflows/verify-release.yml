@@ -18,7 +18,9 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm install --no-save --ignore-scripts --package-lock=false playwright@1.62.1
       - run: npx --no-install playwright install --with-deps chromium
-      - name: Open the downloaded offline game
-        run: RAINLINE_URL="file://$RUNNER_TEMP/downloaded-game/Rainline-Station.html" node tests/interface.cjs
-      - name: Play the opening relay from the official game URL
-        run: node tests/play-entry.cjs
+      - name: Open the downloaded HTML and complete its first relay offline
+        env:
+          RAINLINE_URL: file://${{ runner.temp }}/downloaded-game/Rainline-Station.html
+        run: |
+          node tests/interface.cjs
+          node tests/play-entry.cjs
