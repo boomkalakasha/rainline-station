@@ -12,8 +12,8 @@ privacy:
   scanReachableHistory: true
   forbiddenPatterns: []
 brand:
-  mode: none
-  profile: null
+  mode: full
+  profile: boomkalakasha
 git:
   flow: github-flow
   commits: conventional-commits

@@ -1,0 +1,11 @@
+**
+!package.json
+!package-lock.json
+!index.html
+!sw.js
+!LICENSE
+!server
+!server/*.cjs
+!src
+!src/engine.js
+!src/levels.js

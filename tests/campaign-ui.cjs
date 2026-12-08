@@ -7,7 +7,7 @@ async function main(){
   const ctx=await b.newContext({viewport:{width:1280,height:800},reducedMotion:"reduce"});
   await ctx.addInitScript(startObservation); const p=await ctx.newPage();p.setDefaultTimeout(9000);
   p.on("pageerror",e=>errors.push(e.message));await p.goto(url());
-  const at=()=>p.evaluate(()=>{const g=window.__qaReadGame;return {active:g?.active,cats:g?.cats.map(c=>[Math.round(c.x),Math.round(c.y),c.hp,c.mode]),gates:g?.gates,goal:g?.goalText,modal:document.querySelector("dialog").open,visible:document.querySelector("#modal-title")?.textContent,time:g?.time};});
+  const at=()=>p.evaluate(()=>{const g=window.__qaReadGame;return {active:g?.active,cats:g?.cats.map(c=>[Math.round(c.x),Math.round(c.y),c.hp,c.mode]),gates:g?.gates,goal:g?.goalText,modal:document.querySelector("#modal").open,visible:document.querySelector("#modal-title")?.textContent,time:g?.time};});
   async function mark(label){const state=await at();events.push({label,state});console.log(label,JSON.stringify(state));}
   async function check(cond,arg,ms=11000){try{await p.waitForFunction(cond,arg,{timeout:ms});}catch(e){throw new Error("Player input timed out. "+JSON.stringify(await at())+" Predicate: "+String(cond));}}
   async function walk(x,ms=15000){
@@ -22,8 +22,8 @@ async function main(){
   async function gatheredExit(){
    const g=await p.evaluate(()=>{const s=window.__qaReadGame;return s.level?.exit||window.RainLevels.find(l=>l.title===document.querySelector("#room-name").textContent).exit;});
    await walk(g.x+g.w-25);
-   await check(z=>window.__qaReadGame.cats.every(c=>c.x>=z.x-6 && c.y<z.y+40 && c.hp>0),g);
-   await press("KeyE");await p.waitForFunction(()=>document.querySelector('dialog').open&&Boolean(document.querySelector('.result-grid')));await mark("exit with three cats and chip");
+   await check(()=>{const world=window.__qaReadGame;return world.exitCount===3 && world.chip.carrier>=0 && world.holdLock<=0;});
+   await press("KeyE");await p.waitForFunction(()=>document.querySelector('#modal').open&&Boolean(document.querySelector('.result-grid')));await mark("exit with three cats and chip");
   }
   await p.locator("#start").click();await enter();
   // Exercise a real failure and reset before beginning the clean run.
