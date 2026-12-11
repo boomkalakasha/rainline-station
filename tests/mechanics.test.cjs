@@ -113,3 +113,23 @@ test("lower-deck pit returns the carrier and dropped chip to the same reachable 
  assert(r.game.current.grounded);assert(r.game.current.x<1244);assert(Math.abs(r.game.current.x-r.game.chip.x)<3);
  r.action("interact");assert.equal(r.game.chip.carrier,0);
 });
+test("warm-up tutorial tracks five guided steps, collects the finish cat treat, and allows immediate relay",()=>{
+ const r=simulation(-1);
+ assert.equal(r.game.isTutorial,true);
+ assert.equal(r.game.tutorialStep,0);
+ r.advance(10,{right:true});r.action("jump");r.advance(2);
+ assert.equal(r.game.tutorialStep,1);
+ select(r,2);assert.equal(r.game.tutorialStep,2);
+ r.action("brace");assert.equal(r.game.tutorialStep,3);
+ select(r,0);r.action("attack");r.until(g=>g.gates.bridge,150);
+ assert.equal(r.game.tutorialStep,4);
+ finishAtExit(r);
+ assert.equal(r.game.tutorialStep,5);
+ assert(r.events.some(e=>e.type==="sound"&&e.payload==="celebrate"));
+
+ const fast=simulation(-1);
+ select(fast,2);fast.action("brace");select(fast,0);fast.action("attack");
+ fast.until(g=>g.gates.bridge,150);
+ assert.equal(fast.game.tutorialStep,4);
+ finishAtExit(fast);
+});

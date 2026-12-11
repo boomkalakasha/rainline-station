@@ -12,7 +12,7 @@ async function run(){
  try{
   await p.goto(url);await p.evaluate(async()=>{await navigator.serviceWorker.ready});
   await p.waitForFunction(()=>!!navigator.serviceWorker.controller);
-  await ctx.setOffline(true);await p.reload();await p.locator('#start').click();await p.getByRole('button',{name:/进入站台/}).click();await p.keyboard.press('Escape');
+  await ctx.setOffline(true);await p.reload();await p.locator('#start').click();await p.locator('[data-act="skip-tutorial"]').click();await p.getByRole('button',{name:/进入站台/}).click();await p.keyboard.press('Escape');
   await p.locator('button[data-act="prefs"]').click();assert(await p.getByRole('heading',{name:'设置与存档'}).isVisible());cases.push('HTTPS-compatible Service Worker controls local HTTP origin and game starts after offline reload');
   const dlPromise=p.waitForEvent('download');await p.locator('[data-act="export"]').click();const dl=await dlPromise;const contents=JSON.parse(fs.readFileSync(await dl.path(),'utf8'));assert.equal(contents.run.room,0);cases.push('export from pause produces a valid room-entry save');
   const old=await p.evaluate(()=>localStorage.getItem('rainline.station.save.v1'));

@@ -12,9 +12,9 @@
 
 ## 第一次过桥
 
-1. 点上方「在线开玩」，或下载完整 HTML 后用桌面 Chrome 或 Edge 打开。离线文件包含三站、画面和音效。
-2. 点击「开始行动」，再点「进入站台」。按 **3** 切到戴耳机的 Boss，它开场面向 Goldie。按 **K** 让它站稳接招。
-3. 按 **1** 切回 Goldie，轻按 **J**。看见 Boss 落上对岸的黄铜踏板、断桥放下，就完成了第一棒。接下来让三只猫带着芯片一起抵达检票口。
+1. 点上方「在线开玩」，或下载完整 HTML 后用桌面 Chrome 或 Edge 打开。离线文件包含启程教学、三座站台、画面和音效。
+2. 点击「开始行动」，首次会进入「启程教学站」按五步完成热身并领取出口的**通关猫条**（可随时跳过教学）；每关随时可点「提示」查看分步通关指引。
+3. 第一站按 **3** 切到戴耳机的 Boss，它开场面向 Goldie，按 **K** 站稳接招；按 **1** 切回 Goldie，轻按 **J** 送它落上黄铜踏板放下断桥。接下来带齐三只猫与芯片抵达出口按 **E** 领取通关猫条。
 
 ![Goldie 从左岸出爪，Boss 腾空跃向雨棚候车台右岸的放桥踏板](docs/game/station-relay.png)
 
@@ -27,13 +27,13 @@
 | 互动或救援 | E 拉闸、交接芯片或登车。靠近倒地伙伴，按住 E 救援 |
 | 单人指挥、暂停 | 按住 Tab 安排跟随、留守或接招，Esc 暂停并查看提示 |
 
-触屏使用横屏布局。单人游戏中轻点头像换猫，长按头像布置指令。错过首班车还可以等下一班。
+触屏同时适配竖屏与横屏，提供左侧悬浮虚拟摇杆、右侧拇指弧形动作按键、防长按菜单干扰（保留输入框粘贴）及独立入口自动全屏与右上角全屏切换。单人游戏中轻点头像换猫，长按头像布置指令。错过首班车还可以等下一班。
 
 ## 好友房间
 
 先按下文启动房间服务，再打开它提供的游戏网页。点「好友房间」，选择建房起点，创建房间，把**同一个游戏网址和七位邀请码**发给朋友。对方输入邀请码后，在安全落脚点接过一只猫。两人带一只 AI，三人各控一只。**只有房主可以给空闲 AI 下指令。**
 
-打开「队伍 / 挑战」邀请一位真人队友。对方有 20 秒接受或拒绝。接受后，由被挑战者选首局项目，上一局的败者选下一项。猜拳时双方暗中锁定手势，五子棋在 9×9 棋盘上横、竖或斜向连五即可赢一局。平局用同一项目重打，先赢两局结束整场。两只参赛猫及随身芯片留在站台，第三位队友仍可行动或旁观。
+打开「队伍 / 挑战」邀请一位真人队友。对方有 20 秒接受或拒绝。接受后，由被挑战者选首局项目，上一局的败者选下一项。猜拳时双方暗中锁定手势，五子棋在 9×9 棋盘上横、竖或斜向连五即可赢一局。平局用同一项目重打，先赢两局结束整场。两只参赛猫及随身芯片留在站台，第三位队友仍可行动或旁观；对决开始后需双方同意才会提前取消且无赛后权益。
 
 ![Goldie 对 Bailey 的第一局九路五子棋，双方已交替落下六枚棋子](docs/game/duel-board.png)
 
@@ -57,11 +57,11 @@
 <!-- icarus-release-fact: dynamic -->
 [最新 GitHub Release](https://github.com/boomkalakasha/rainline-station/releases/latest) · [全部版本](https://github.com/boomkalakasha/rainline-station/releases)
 
-| v1.2.1 制品 | 适用场景 |
+| v1.3.0 制品 | 适用场景 |
 | --- | --- |
-| [完整源码与预构建游戏 ZIP](https://github.com/boomkalakasha/rainline-station/releases/download/v1.2.1/Rainline-Station-v1.2.1.zip) | 解压后打开 `index.html` 单玩，或用 Node.js 启动房间 |
-| [Linux amd64 房间镜像 tar](https://github.com/boomkalakasha/rainline-station/releases/download/v1.2.1/Rainline-Rooms-v1.2.1-linux-amd64.tar) | 导入已构建镜像，运行多人版 |
-| [SHA-256 校验清单](https://github.com/boomkalakasha/rainline-station/releases/download/v1.2.1/SHA256SUMS.txt) | 下载后用 `sha256sum 文件名` 或 PowerShell 的 `Get-FileHash 文件名` 对照 |
+| [完整源码与预构建游戏 ZIP](https://github.com/boomkalakasha/rainline-station/releases/download/v1.3.0/Rainline-Station-v1.3.0.zip) | 解压后打开 `index.html` 单玩，或用 Node.js 启动房间 |
+| [Linux amd64 房间镜像 tar](https://github.com/boomkalakasha/rainline-station/releases/download/v1.3.0/Rainline-Rooms-v1.3.0-linux-amd64.tar) | 导入已构建镜像，运行多人版 |
+| [SHA-256 校验清单](https://github.com/boomkalakasha/rainline-station/releases/download/v1.3.0/SHA256SUMS.txt) | 下载后用 `sha256sum 文件名` 或 PowerShell 的 `Get-FileHash 文件名` 对照 |
 
 **用 Node.js 运行。** 准备 Node.js 20 或更新版本，在解压后含 `package.json` 的目录执行：
 
@@ -76,11 +76,11 @@ npm run rooms
 **用 Docker 运行。** 在 Linux amd64 或兼容的 Docker 环境中执行：
 
 ```sh
-docker load -i Rainline-Rooms-v1.2.1-linux-amd64.tar
-docker run --rm -p 127.0.0.1:18982:18742 -e GAME_ORIGIN=http://127.0.0.1:18982 rainline-rooms:1.2.1
+docker load -i Rainline-Rooms-v1.3.0-linux-amd64.tar
+docker run --rm -p 127.0.0.1:18982:18742 -e GAME_ORIGIN=http://127.0.0.1:18982 rainline-rooms:1.3.0
 ```
 
-从源码构建同一入口使用 `docker build -t rainline-rooms:1.2.1 .`。容器内监听 18742，本机示例映射到 18982。邀请其他设备时，给玩家同一个可达的游戏网址，并设置 `GAME_ORIGIN` 为准确的游戏 origin；页面与 `/rooms` 共用该 origin。HTTPS 游戏通过 WSS 连接；直接启用 TLS 时同时提供 `TLS_CERT` 和 `TLS_KEY`。只部署 `index.html` 和同目录 `sw.js` 可提供单人静态游戏，多人模式需要运行房间服务。
+从源码构建同一入口使用 `docker build -t rainline-rooms:1.3.0 .`。容器内监听 18742，本机示例映射到 18982。邀请其他设备时，给玩家同一个可达的游戏网址，并设置 `GAME_ORIGIN` 为准确的游戏 origin；页面与 `/rooms` 共用该 origin。位于反向代理之后时可按可信代理层数设置 `TRUST_PROXY_HOPS`（默认 `0`，范围 `0–5`）以隔离不同真实访客限流。HTTPS 游戏通过 WSS 连接；直接启用 TLS 时同时提供 `TLS_CERT` 和 `TLS_KEY`。只部署 `index.html` 和同目录 `sw.js` 可提供单人静态游戏，多人模式需要运行房间服务。
 
 ## 开发与反馈
 

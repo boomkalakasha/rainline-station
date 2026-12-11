@@ -11,11 +11,17 @@
   const gameNames = {rps:'暗号猜拳', gomoku:'九路五子棋'};
   const storageKey = 'rainline.room.seat.v1';
   const keys = {ArrowLeft:'left', KeyA:'left', ArrowRight:'right', KeyD:'right',
-    ArrowDown:'down', KeyS:'down', Space:'jump', KeyJ:'attack', KeyK:'brace',
+    ArrowUp:'up', KeyW:'up', ArrowDown:'down', KeyS:'down', Space:'jump', KeyJ:'attack', KeyK:'brace',
     KeyE:'interact', ShiftLeft:'dash', ShiftRight:'dash'};
+  const embedded = parent !== window;
+  const sfx = name => window.RainSound?.play?.(name);
+  const wakeAudio = () => window.RainSound?.wake?.();
+  const isReduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches || RainSave.data.prefs.reduced;
+  const displayTime = n => { const t = Math.max(0, Math.floor(n || 0)); return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
   const sources = new Map();
+  let netJoy = null, finishTimer = 0;
   let session, socket, state, handshake, sequence = 0, retryCount = 0;
-  let retryTimer, connectTimer, generation = 0, lastStateAt = 0, latencyClock = 0, noticeUntil = 0;
+  let retryTimer, connectTimer, generation = 0, lastStateAt = 0, latencyClock = 0, noticeUntil = 0, bannerUntil = 0, completedAt = 0, lastDrawAt = 0;
   let renderer, view, frameHandle, previousSim, currentSim, receiveAt = 0, interval = 70;
   let pane = '', previousSignature = '', autoPhase = '';
   let roomCheckpoint=null, proposedCopy=null;
@@ -85,9 +91,11 @@
     window.dispatchEvent(new Event('rainline:copy-open'));
   }
   function createRoom() {
+    wakeAudio();
     const source=el('net-origin').value;
     const checkpoint=source==='solo'?RainSave.soloEntry():source==='coop'?RainSave.readRoom()?.entry:null;
     if (source!=='new' && !checkpoint) {refreshOrigins();message('这个检查点已改变，请重新选择。');return;}
+    if (window.RainMobile) RainMobile.autoFullscreen();
     connect(checkpoint?{type:'create',checkpoint}:{type:'create'});
   }
   function lobbyControls() {
@@ -101,9 +109,12 @@
     el('net-resume').disabled = busy;
   }
   function enter() {
+    clearTimeout(finishTimer);
+    finishTimer = 0;
     el('home').hidden = true;
     section.hidden = false;
     document.body.classList.add('in-room');
+    document.body.classList.remove('in-live-room');
     el('net-lobby').hidden = false;
     proposedCopy=null;el('net-copy-confirm').hidden=true;refreshOrigins();
     el('net-room').hidden = true;
@@ -131,19 +142,27 @@
     returnHome();
   }
   function returnHome() {
+    clearTimeout(finishTimer);
+    finishTimer = 0;
     clearTransport();
     sources.clear();
+    if (netJoy) netJoy.reset();
+    el('net-controls').querySelectorAll('.act-pad .is-on').forEach(b=>b.classList.remove('is-on'));
     cancelAnimationFrame(frameHandle);
     frameHandle = 0;
     handshake = state = previousSim = currentSim = view = null;
     retryCount = 0;
     autoPhase = '';
     el('net-toast').hidden = true;
+    el('net-banner').hidden = true;
+    el('net-rhythm').hidden = true;
+    el('net-trainbar').hidden = true;
+    bannerUntil = completedAt = lastDrawAt = 0;
     proposedCopy=roomCheckpoint=null;
     el('net-copy-confirm').hidden=true;
     closePanel(false);
     section.hidden = true;
-    document.body.classList.remove('in-room');
+    document.body.classList.remove('in-room', 'in-live-room');
     el('home').hidden = false;
     el('online-start').focus({preventScroll:true});
     window.dispatchEvent(new Event('rainline:home-refresh'));
@@ -196,6 +215,7 @@
         message('');
         el('net-lobby').hidden = true;
         el('net-room').hidden = false;
+        document.body.classList.add('in-live-room');
         label('net-back','离开房间');
         label('net-status','已连接');
         if (!dialog.open) canvas.focus({preventScroll:true});
@@ -233,10 +253,13 @@
       label('net-status', '已断线');
       if (rejection || retryCount >= 7 || !session || (!state && request.type !== 'resume')) {
         if (state) {
+          clearTimeout(finishTimer);
+          finishTimer = 0;
           closePanel(false);
           state = previousSim = currentSim = view = null;
           el('net-lobby').hidden = false;
           el('net-room').hidden = true;
+          document.body.classList.remove('in-live-room');
           roomCheckpoint=null;refreshOrigins();
           label('net-title','联机候车台');
           label('net-back','返回主菜单');
@@ -261,13 +284,17 @@
   }
   function heldPacket(actions = []) {
     const held = new Set(sources.values());
-    send('input', {left:held.has('left'), right:held.has('right'), down:held.has('down'),
+    send('input', {left:held.has('left'), right:held.has('right'), up:held.has('up'), down:held.has('down'),
       attack:held.has('attack'), interact:held.has('interact'), actions});
   }
   function resetInput() {
-    if (!sources.size) return;
-    sources.clear();
-    heldPacket();
+    const had = sources.size > 0;
+    if (had) {
+      sources.clear();
+      heldPacket();
+    }
+    el('net-controls').querySelectorAll('.act-pad .is-on').forEach(b=>b.classList.remove('is-on'));
+    if (netJoy) netJoy.reset();
   }
   function press(key, source) {
     if (!canMove() || sources.has(source)) return;
@@ -280,27 +307,43 @@
     if (sources.delete(source)) heldPacket();
   }
   window.addEventListener('keydown', event => {
-    if (section.hidden || document.activeElement !== canvas || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (section.hidden || el('net-room').hidden || dialog.open || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (embedded && document.activeElement !== canvas) return;
+    if (!embedded && /^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(document.activeElement?.tagName || '')) return;
     if (event.key === 'Escape') { event.preventDefault(); showPanel('team'); return; }
     const action = keys[event.code];
     if (!action || !canMove()) return;
     event.preventDefault();
+    wakeAudio();
     if (!event.repeat) press(action, event.code);
   });
   window.addEventListener('keyup', event => release(event.code));
   window.addEventListener('blur', resetInput);
   canvas.addEventListener('blur', resetInput);
   document.addEventListener('visibilitychange', () => { if (document.hidden) resetInput(); });
-  canvas.addEventListener('pointerdown', () => canvas.focus({preventScroll:true}));
-  el('net-controls').querySelectorAll('[data-control]').forEach(button => {
+  canvas.addEventListener('pointerdown', () => { wakeAudio(); canvas.focus({preventScroll:true}); });
+  if (window.RainMobile) {
+    netJoy = RainMobile.bindJoystick(el('net-joy'), {
+      allowDown: true,
+      onStart: () => { wakeAudio(); canvas.focus({preventScroll:true}); return canMove(); },
+      onChange: (k, on) => (on ? press(k, 'joy-' + k) : release('joy-' + k))
+    });
+  }
+  el('net-controls').querySelectorAll('.act-pad [data-control]').forEach(button => {
+    const off = event => {
+      button.classList.remove('is-on');
+      release(event.pointerId);
+    };
     button.addEventListener('pointerdown', event => {
       event.preventDefault();
+      wakeAudio();
       canvas.focus({preventScroll:true});
-      button.setPointerCapture(event.pointerId);
+      try { button.setPointerCapture(event.pointerId); } catch (_) {}
+      button.classList.add('is-on');
       press(button.dataset.control, event.pointerId);
     });
     ['pointerup','pointercancel','lostpointercapture'].forEach(name =>
-      button.addEventListener(name,event => release(event.pointerId)));
+      button.addEventListener(name, off));
   });
   setInterval(() => {
     if (sources.size && canMove()) heldPacket();
@@ -318,11 +361,33 @@
       } catch {roomCheckpoint=null;message('当前房间未提供可保存的站台检查点。');}
     }
     const t = performance.now();
+    const prevSim = currentSim;
     interval = Math.max(35, Math.min(140, t - receiveAt));
     receiveAt = lastStateAt = t;
     previousSim = changedStation ? null : currentSim;
     currentSim = data.world.sim;
     if (changedStation) view = {};
+    if (oldState && data.world.completed && !oldState.world.completed) {
+      completedAt = t;
+      sfx('celebrate');
+      label('net-banner', '★ 全线通关 · 终极猫条大餐！★');
+      el('net-banner').hidden = false;
+      bannerUntil = t + 3200;
+    } else if (oldState && changedStation && data.world.roomIndex > oldState.world.roomIndex) {
+      sfx('celebrate');
+      label('net-banner', '★ 猫条到手 · 进入第' + nums[data.world.roomIndex] + '站 · ' + RainLevels[data.world.roomIndex].title + ' ★');
+      el('net-banner').hidden = false;
+      bannerUntil = t + 2800;
+    } else if (!changedStation && prevSim && currentSim) {
+      if (!prevSim.gates?.bridge && currentSim.gates?.bridge) sfx('gate');
+      else if ((currentSim.damage || 0) > (prevSim.damage || 0)) sfx('hit');
+      else if ((currentSim.rescues || 0) > (prevSim.rescues || 0)) sfx('rescue');
+      else if (prevSim.chip?.carrier !== currentSim.chip?.carrier && currentSim.chip?.carrier >= 0) sfx('chip');
+      else if (currentSim.cats?.some((c, i) => prevSim.cats[i] && c.flight > 0.9 && prevSim.cats[i].flight <= 0)) sfx('relay');
+      else if (currentSim.cats?.some((c, i) => prevSim.cats[i] && c.attackTime > 0.15 && prevSim.cats[i].attackTime <= 0)) sfx('swipe');
+    }
+    if (data.duel?.phase === 'finished' && oldState?.duel?.phase !== 'finished') sfx('celebrate');
+    else if (data.duel?.phase === 'invite' && oldState?.duel?.id !== data.duel.id) sfx('step');
     if (data.world.notice && data.world.notice !== oldState?.world.notice) {
       label('net-toast',data.world.notice);
       el('net-toast').hidden = false;
@@ -340,7 +405,14 @@
       } else if (!d && pane === 'duel') closePanel();
     }
     if (key && !participants(d) && d.phase === 'invite' && pane === 'duel') closePanel();
-    if (data.world.completed && !oldState?.world.completed && pane !== 'leave') showPanel('finish');
+    if (data.world.completed && !oldState?.world.completed && pane !== 'leave') {
+      clearTimeout(finishTimer);
+      if (isReduced()) showPanel('finish');
+      else finishTimer = setTimeout(() => {
+        finishTimer = 0;
+        if (state?.world.completed && pane !== 'leave' && !dialog.open) showPanel('finish');
+      }, 1400);
+    }
     if (dialog.open) updatePanel();
     updateHud();
   }
@@ -348,6 +420,10 @@
   function draw(t) {
     frameHandle = 0;
     if (section.hidden) return;
+    const drawDt = Math.max(0, Math.min(0.1, (t - (lastDrawAt || t)) / 1000));
+    lastDrawAt = t;
+    const audioActive = Boolean(currentSim && state && !document.hidden && !state.world.completed);
+    window.RainSound?.tick?.(drawDt, audioActive);
     if (currentSim && state && !document.hidden) {
       const world = state.world;
       const id = state.seat;
@@ -363,11 +439,13 @@
           return {...cat,x:prev.x+(cat.x-prev.x)*alpha,y:prev.y+(cat.y-prev.y)*alpha};
         });
       }
+      const celebrating = Boolean(world.completed && completedAt);
       renderer.draw(view, currentSim.time + Math.min(.075,Math.max(0,(t-receiveAt)/1000)),
-        {reducedMotion:RainSave.data.prefs.reduced});
+        {reducedMotion:isReduced(), celebrating, celebrateTime: celebrating ? Math.max(0, (t - completedAt) / 1000) : 0});
       if (t - latencyClock > 200) {
         updateClocks(); latencyClock = t;
         if (t >= noticeUntil) el('net-toast').hidden = true;
+        if (t >= bannerUntil) el('net-banner').hidden = true;
       }
     }
     frameHandle = requestAnimationFrame(draw);
@@ -387,6 +465,14 @@
         (cat?.parked?' · 对决':cat?.mode==='brace'?' · 接招':'')+(currentSim.chip?.carrier===s.id?' ◆':'')+(!s.connected?' · AI':'');
     });
     label('net-crew',role.join('　'));
+    el('net-trainbar').hidden = world.roomIndex !== 2 || world.completed;
+    if (!el('net-trainbar').hidden) {
+      label('net-trainbar', currentSim.firstTrain ? '首班发车 ' + displayTime(Math.ceil(currentSim.trainLeft)) : '下一班 · 等候登车');
+    }
+    label('net-clock', displayTime(currentSim.time));
+    const rEl = el('net-rhythm');
+    rEl.hidden = seat !== 2 || world.completed;
+    if (!rEl.hidden) rEl.dataset.beat = String(Math.floor((currentSim.time || 0) / 0.56) % 3);
     const d = state.duel;
     label('net-tools-btn',d ? (participants(d)?'我的对决':'旁观对决')+' / 队伍' : '队伍 / 挑战');
     updateClocks();
@@ -447,7 +533,8 @@
       info.append(node('b',names[s.id]+'　'),node('small',
         [s.id===state.seat?'你':'',s.id===state.host?'房主':'',s.connected?(s.ready===false?'等待安全点':'已连接'):(s.occupied?'断线 · AI 接管':'AI 同伴')].filter(Boolean).join(' · ')));
       line.append(info);
-      if (s.connected && s.id!==state.seat && !state.duel && !state.world.completed && s.ready!==false) {
+      if (s.connected && s.id!==state.seat && !state.duel && !state.world.completed && s.ready!==false
+          && (currentSim.cats[s.id]?.hp ?? 0) > 0 && (currentSim.cats[state.seat]?.hp ?? 0) > 0) {
         line.append(btn('挑战 '+names[s.id],()=>send('challenge',{target:s.id})));
       }
       if (state.host===state.seat && !s.occupied && !state.world.completed && !activeDuel(state.duel)) {
@@ -460,8 +547,30 @@
       list.append(line);
     }
     panel.append(list);
-    if (state.duel) panel.append(btn('查看对决',()=>showPanel('duel'),true));
+    if (state.duel) {
+      if (state.duel.phase === 'finished' || state.duel.phase === 'cancelled') {
+        panel.append(node('p', '上场对决已结束，数秒后可发起新挑战。'));
+      }
+      panel.append(btn('查看对决',()=>showPanel('duel'),true));
+    }
     panel.append(node('p','◆ 表示芯片。压板或出招之前先确认同伴朝向。'),btn('继续协作',()=>closePanel(),true));
+  }
+  function hintPanel() {
+    const lvl = RainLevels[state.world.roomIndex];
+    label('net-dlg-title', lvl.title + ' · 通关提示');
+    const gateOpen = Boolean(currentSim?.gates?.bridge);
+    const steps = lvl.walkthrough || [];
+    let firstPending = true;
+    steps.forEach((w, idx) => {
+      const done = w.id === 'exit' ? Boolean(state.world.completed) : gateOpen;
+      const cur = !done && firstPending;
+      if (cur) firstPending = false;
+      const rowEl = node('div', undefined, 'brief-step hint-step');
+      const badge = node('b', done ? '✓' : String(idx + 1), done ? 'done' : cur ? 'cur' : '');
+      rowEl.append(badge, node('span', w.text));
+      panel.append(rowEl);
+    });
+    panel.append(node('p', lvl.hint), btn('返回协作', () => closePanel(), true));
   }
   function finishPanel() {
     label('net-dlg-title','全线广播已送达');
@@ -514,7 +623,21 @@
       panel.append(node('p',d.reason || '本次对决已取消，队伍继续原行程。'));
       actions.append(btn('返回协作',()=>closePanel(),true));
     }
-    if (activeDuel(d) && playing) actions.append(btn('取消本场',()=>showPanel('cancel')));
+    if (activeDuel(d) && playing) {
+      const other = d.players.find(id => id !== myId);
+      const iVoted = d.cancelVotes?.includes(myId);
+      const theyVoted = d.cancelVotes?.includes(other);
+      if (theyVoted) {
+        panel.append(node('p', names[other] + ' 提议取消本场对决（取消后双方无赛后权益）。'));
+        actions.append(btn('同意取消本场', () => send('cancel', {id: d.id})));
+      } else if (iVoted) {
+        const waitBtn = btn('已提议取消（等待对方同意）', () => {});
+        waitBtn.disabled = true;
+        actions.append(waitBtn);
+      } else {
+        actions.append(btn('取消本场', () => showPanel('cancel')));
+      }
+    }
     if (d.phase==='invite'||activeDuel(d)) {
       const deadline=node('p',d.paused?'重连保留时间　':'剩余时间　');
       const value=node('strong');value.dataset.clock='';deadline.append(value);panel.append(deadline);
@@ -595,8 +718,12 @@
     } else if (pane==='cancel') {
       if (!activeDuel(d)) {showPanel(d?'duel':'team');return;}
       label('net-dlg-title','取消本场对决？');
-      panel.append(node('p','双方回到协作，未分胜负的对决没有赛后权益。'),row(btn('继续比赛',()=>showPanel('duel'),true),btn('确认取消',()=>send('cancel',{id:d.id}))));
-    } else if (pane==='team') teamPanel();
+      const other = d.players.find(id => id !== state.seat);
+      const theyVoted = d.cancelVotes?.includes(other);
+      const desc = theyVoted ? names[other] + ' 已提议取消，确认后立即回到协作，未分胜负的对决没有赛后权益。' : '确认后将向对方发出取消提议；双方同意后回到协作，未分胜负的对决没有赛后权益。';
+      panel.append(node('p',desc),row(btn('继续比赛',()=>showPanel('duel'),true),btn('确认取消',()=>{send('cancel',{id:d.id});showPanel('duel');})));
+    } else if (pane==='hint') hintPanel();
+    else if (pane==='team') teamPanel();
     else if (pane==='finish') finishPanel();
     else duelPanel(d);
     updateClocks();
@@ -607,12 +734,17 @@
   el('net-import').addEventListener('click',()=>beginCopy(RainSave.readRoom()));
   el('net-copy-cancel').addEventListener('click',()=>{proposedCopy=null;el('net-copy-confirm').hidden=true;el('net-import').focus();});
   el('net-copy-accept').addEventListener('click',acceptCopy);
-  el('net-resume').addEventListener('click',()=>{if (session) connect({type:'resume',...session});});
+  el('net-resume').addEventListener('click',()=>{if (session) { wakeAudio(); if (window.RainMobile) RainMobile.autoFullscreen(); connect({type:'resume',...session}); }});
   function joinByCode() {
+    wakeAudio();
     const field = el('net-code');
     const code = field.value.trim().toUpperCase();
     if (el('net-join').disabled || !field.reportValidity()) return;
-    if (code) connect({type:'join',code});
+    if (code) {
+      field.blur();
+      if (window.RainMobile) RainMobile.autoFullscreen();
+      connect({type:'join',code});
+    }
   }
   el('net-join').addEventListener('click',joinByCode);
   el('net-code').addEventListener('keydown',event=>{
@@ -622,6 +754,7 @@
     }
   });
   el('net-back').addEventListener('click',()=>state?showPanel('leave'):returnHome());
+  el('net-hint-btn').addEventListener('click',()=>showPanel('hint'));
   el('net-tools-btn').addEventListener('click',()=>showPanel(state?.duel?'duel':state?.world.completed?'finish':'team'));
   el('net-close').addEventListener('click',()=>closePanel());
   dialog.addEventListener('cancel',event=>{event.preventDefault();closePanel();});
