@@ -56,13 +56,14 @@ class Duel {
     this.remaining = 0;
     this.awayDeadline = 0;
     this.reconnectBudget = RECONNECT_MS;
+    this.cancelVotes = new Set();
   }
   get active() { return this.phase === 'choose' || this.phase === 'play'; }
   view() {
     return {id:this.id, phase:this.phase, players:this.players, score:this.score,
       chooser:this.chooser, round:this.round, game:this.game, turn:this.turn,
-      board:this.board, submitted:[...this.hands.keys()], deadline:this.deadline,
-      paused:this.paused, last:this.last, winner:this.winner, reason:this.reason};
+      board:this.board, submitted:[...this.hands.keys()], cancelVotes:[...this.cancelVotes],
+      deadline:this.deadline, paused:this.paused, last:this.last, winner:this.winner, reason:this.reason};
   }
   cancel(reason, now) {
     if (terminal(this)) return;
@@ -71,6 +72,17 @@ class Duel {
     this.deadline = now + RESULT_MS;
     this.paused = false;
     this.hands.clear();
+    this.cancelVotes.clear();
+  }
+  requestCancel(seat, now) {
+    if (this.phase === 'invite') {
+      requirePlay(seat === this.players[0], 'bad-cancel', '只有发起挑战的队友可以撤回邀请。');
+      this.cancel('发起方撤回了挑战', now);
+      return;
+    }
+    requirePlay(this.active && this.players.includes(seat), 'stale-duel', '该挑战已结束或不属于你。');
+    this.cancelVotes.add(seat);
+    if (this.cancelVotes.size === 2) this.cancel('双方同意取消本场对决', now);
   }
   maintain(now, connected) {
     if (terminal(this)) return;
@@ -116,6 +128,7 @@ class Duel {
     const moves = this.game === 'rps' ? this.players.map(seat => this.hands.get(seat)) : undefined;
     this.last = {round:this.round, game:this.game, winner, ...(moves ? {moves} : {})};
     this.hands.clear();
+    this.cancelVotes.clear();
     this.turn = null;
     if (winner === null) {
       this.round++;

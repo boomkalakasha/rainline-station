@@ -108,13 +108,14 @@ function sprite(id,state,phase){
 }
 function makeSky(room){
   const sky=document.createElement('canvas');sky.width=1320;sky.height=540;
-  const c=sky.getContext('2d'),r=noise(78311+room*182);
+  const idx=mod(room<0?0:room,3);
+  const c=sky.getContext('2d'),r=noise(78311+idx*182);
   const themes=[['#111a32','#435970','#b48e83'],['#151a32','#46475f','#97777d'],['#101d31','#455d69','#d59c77']];
-  const [a,b,d]=themes[room%3];
+  const [a,b,d]=themes[idx];
   box(c,0,0,1320,540,gradient(c,0,470,[[0,a],[.58,b],[1,d]]));
   glow(c,809,262,405,167,'#d6b1a044','#bb908500');
   glow(c,192,251,224,142,'#66aaad40','#509c9f00');
-  const mx=[728,1040,955][room%3],my=[106,95,79][room%3];
+  const mx=[728,1040,955][idx],my=[106,95,79][idx];
   const halo=c.createRadialGradient(mx,my,2,mx,my,108);halo.addColorStop(0,'#eed9ac44');halo.addColorStop(.32,'#d9d1a722');halo.addColorStop(1,'#c4d8d100');
   box(c,mx-109,my-109,218,218,halo);oval(c,mx,my,26,26,'#e8d7b0');
   for(let i=0;i<32;i++){const x=r()*1380-45,y=18+r()*142;poly(c,[x,y,x+20+r()*44,y-2,x+85+r()*54,y,x+43,y+2],'#51627655');}
@@ -137,7 +138,7 @@ function makeSky(room){
     }
   }
   // Faceted control tower and its long neon reflection mark the station's east end.
-  const beacon=821-room*45;
+  const beacon=821-idx*45;
   poly(c,[beacon-31,327,beacon-31,170,beacon-23,162,beacon-23,140,beacon-14,135,beacon-12,115,beacon+7,114,beacon+7,129,beacon+18,134,beacon+19,159,beacon+33,166,beacon+33,327],'#243948');
   poly(c,[beacon+7,114,beacon+14,119,beacon+14,129,beacon+23,134,beacon+24,155,beacon+38,165,beacon+38,327,beacon+13,327,beacon+13,163,beacon+5,152],'#182c3c');
   for(let yy=173;yy<320;yy+=9){box(c,beacon-26,yy,37,1.4,'#587181');box(c,beacon-24,yy+2,18,1,'#4c5d6a');}
@@ -145,7 +146,7 @@ function makeSky(room){
   glow(c,beacon+17,211,29,65,'#ff8c7428','#ff916c00');
   for(let j=0;j<6;j++){line(c,beacon-19,142+j*3,beacon+1,142+j*3,'#729191',.8);}
   // Illuminated tower and the older suspended tram route anchor the three skylines.
-  const tx=270+room*178;
+  const tx=270+idx*178;
   line(c,tx,219,tx,60,'#637c82',1.4);line(c,tx-18,217,tx,102,'#45545d',2);
   line(c,tx+18,217,tx,102,'#45545d',2);
   for(let level=0;level<6;level++){const y=198-level*15,span=(y-102)*.15;line(c,tx-span,y,tx+span,y,'#df927d',2);}
@@ -163,6 +164,7 @@ function makeSky(room){
   return sky;
 }
 function stationArchitecture(c,room,cam,time,reduced){
+  const idx=mod(room<0?0:room,3);
   c.save();c.translate(-cam*.37,0);
   // Suspended maintenance catenary, with inclined braces and insulator stacks.
   for(let q=0;q<4;q++){
@@ -173,13 +175,13 @@ function stationArchitecture(c,room,cam,time,reduced){
     c.beginPath();c.moveTo(x+38,146);c.quadraticCurveTo(x+235,161,x+437,146);c.lineWidth=1.1;c.strokeStyle='#263b4b';c.stroke();
   }
   // A passing maintenance carriage occupies the distant right-of-way.
-  const trainX=reduced?804:mod(time*(17+room*2)+room*371+834,1750)-250;
+  const trainX=reduced?804:mod(time*(17+idx*2)+idx*371+834,1750)-250;
   panel(c,trainX,309,150,28,'#3b5059','#667d80',4);
   box(c,trainX+4,312,142,2,'#9b8b7b');box(c,trainX,330,149,3,'#b07d6d');
   for(let j=0;j<10;j++)panel(c,trainX+9+j*13.5,316,10,8,j%3?'#b4afa1':'#a1b9af',null,1);
   for(const dx of [16,45,104,133])oval(c,trainX+dx,336,4,3,'#172a35');
   // Painted iron canopy establishes the nearby station. The active lane below stays open.
-  const roofX=[-100,-165,-76][room%3],roofY=[66,51,58][room%3],length=[514,610,493][room%3];
+  const roofX=[-100,-165,-76][idx],roofY=[66,51,58][idx],length=[514,610,493][idx];
   poly(c,[roofX,roofY-30,roofX+length-84,roofY-30,roofX+length+20,roofY-8,roofX+length+14,roofY+1,roofX,roofY+7],'#172733');
   poly(c,[roofX,roofY+4,roofX+length+17,roofY-2,roofX+length+9,roofY+9,roofX,roofY+20],'#273d49');
   line(c,roofX,roofY+7,roofX+length+15,roofY+.5,'#73918c',1.4);
@@ -201,8 +203,8 @@ function stationArchitecture(c,room,cam,time,reduced){
   line(c,signX+10,roofY+12,signX+10,signY,'#637779',1);line(c,signX+111,roofY+12,signX+111,signY,'#637779',1);
   panel(c,signX,signY,121,36,'#244143','#7c9d91',2);
   box(c,signX+4,signY+4,4,28,'#f2bd7a');
-  lettering(c,['雨棚候车台','检票夹层','双月台'][room%3],signX+16,signY+14,13,'#ede3c9','left',700);
-  lettering(c,['RAIN DOCK','TICKET HALL','LAST CABLE CAR'][room%3],signX+16,signY+27,7,'#a9c5b8','left',600);
+  lettering(c,room<0?'启程教学站':['雨棚候车台','检票夹层','双月台'][idx],signX+16,signY+14,13,'#ede3c9','left',700);
+  lettering(c,room<0?'TRAINING DOCK':['RAIN DOCK','TICKET HALL','LAST CABLE CAR'][idx],signX+16,signY+27,7,'#a9c5b8','left',600);
   c.restore();
 }
 function support(c,p){
@@ -307,6 +309,56 @@ function chip(c,x,y){
   line(c,-5,-5,-5,-9,'#e9c76e',1);line(c,0,-5,0,-9,'#e9c76e',1);line(c,5,-5,5,-9,'#e9c76e',1);
   panel(c,-7,-6,14,11,'#7a593b','#ffe0a0',1.8);box(c,-4,-3,8,4,'#f7cb70');c.restore();
 }
+function catTreat(c,x,y,time,ready,exitReady,celebrating,celebrateTime,reduced){
+  const bob=reduced?0:Math.sin(time*3.5)*(celebrating?6:3.8);
+  const lift=celebrating?Math.min(28,(celebrateTime||0)*28):0;
+  const ty=y-36+bob-lift;
+  c.save();
+  if(celebrating||exitReady){
+    glow(c,x,ty,44,32,'#ffe49e88','#80e1c900');
+    const pulse=reduced?1:.75+.25*Math.sin(time*8);
+    c.strokeStyle='#9cf4d8';c.lineWidth=1.8;
+    c.beginPath();c.ellipse(x,ty,22+4*pulse,14+3*pulse,0,0,TAU);c.stroke();
+  }else if(ready){
+    glow(c,x,ty,30,22,'#ffe09950','#ffca7900');
+  }else{
+    glow(c,x,ty,20,14,'#ffd08028','#ffd08000');
+  }
+  if((ready||exitReady||celebrating)&&!reduced){
+    for(let k=0;k<4;k++){
+      const a=time*2.2+k*TAU/4,sx=x+Math.cos(a)*20,sy=ty+Math.sin(a)*11;
+      line(c,sx-3,sy,sx+3,sy,'#fff4d6',1.4);line(c,sx,sy-3,sx,sy+3,'#fff4d6',1.4);
+    }
+  }
+  c.save();c.translate(x,ty);c.rotate(celebrating?Math.sin(time*12)*.14:-.24);
+  poly(c,[-15,7,12,6,15,-4,-13,-7],ready||celebrating?'#f6a452':'#b58758',INK,1.8);
+  poly(c,[-17,8,-12,8,-11,-8,-16,-8],'#3c9a92',INK,1.4);
+  poly(c,[12,5,19,2,19,-2,14,-4],'#fff0d0',INK,1.2);
+  oval(c,18,0,2.6,1.8,'#ff9b82');
+  line(c,-6,-1,4,-1,'#fff2cf',1.6);oval(c,-7,-1,2.2,2.2,'#fff2cf');
+  c.restore();
+  panel(c,x-24,ty-22,48,13,'#142530e0',exitReady||celebrating?MINT:ready?HONEY:'#758e91',3);
+  lettering(c,'通关猫条',x,ty-15.5,9,exitReady||celebrating?MINT:HONEY,'center',700);
+  c.restore();
+}
+function celebrationBurst(c,x,y,ct,reduced){
+  if(reduced)return;
+  const cols=['#ffd187','#80e1c9','#ff8476','#b6b7fa','#fff2cf'];
+  c.save();
+  for(let j=0;j<20;j++){
+    const a=(j/20)*TAU+.35*(j%3),dist=18+ct*(58+16*(j%4));
+    const px=x+Math.cos(a)*dist,py=y+Math.sin(a)*dist*.72+ct*ct*32;
+    const alpha=clamp(1-ct/1.9,0,1);
+    c.globalAlpha=alpha;
+    if(j%4===0){
+      lettering(c,'♥',px,py,11,'#ff8d87','center',700);
+    }else{
+      c.save();c.translate(px,py);c.rotate(ct*5+j);
+      box(c,-4,-2,8,4,cols[j%cols.length]);c.restore();
+    }
+  }
+  c.restore();
+}
 function guide(c,points,risk){
   if(!points||points.length<2)return;
   c.save();c.strokeStyle=risk?ROSE:'#c7f9dd';c.lineWidth=1.7;
@@ -318,13 +370,13 @@ function guide(c,points,risk){
   }
   c.restore();
 }
-function drawCat(c,cat,i,active,time,hasChip,atRisk,motion){
+function drawCat(c,cat,i,active,time,hasChip,atRisk,motion,celebrating=false){
   const x=cat.x,y=cat.y,face=cat.face||1;
-  const state=cat.hp<=0?'down':cat.state||'idle';
-  let phase=motion?0:time*(state==='run'?11.2:state==='idle'?2.6:6.1)+i*2.6;
+  const state=cat.hp<=0?'down':celebrating?'idle':cat.state||'idle';
+  let phase=motion?0:time*(celebrating?14:state==='run'?11.2:state==='idle'?2.6:6.1)+i*2.6;
   const sz=.397;
   if(cat.grounded)oval(c,x,y+1,state==='down'?22:18,3.1,'#0c1727aa');
-  let bounce=state==='run'&&!motion?-Math.abs(Math.sin(phase))*1.8:0;
+  let bounce=motion?0:celebrating?-Math.abs(Math.sin(time*9.5+i*1.1))*12:state==='run'?-Math.abs(Math.sin(phase))*1.8:0;
   c.save();c.translate(x,y+bounce);c.scale(face,1);
   if(state==='hurt'&&!motion)c.rotate(-.10);
   const spriteImage=sprite(i,state,phase);
@@ -362,9 +414,12 @@ function drawCat(c,cat,i,active,time,hasChip,atRisk,motion){
 function effect(c,e){
   const rem=clamp(e.life/(e.maxLife||1),0,1),q=1-rem;
   if(!rem)return;c.save();c.globalAlpha=rem;c.translate(e.x,e.y);
-  const color=e.type==='hit'?ROSE:e.type==='rescue'||e.type==='gate'?MINT:HONEY;
+  const color=e.type==='hit'?ROSE:e.type==='treat'?HONEY:e.type==='rescue'||e.type==='gate'?MINT:HONEY;
   if(['surge','pulse','relay'].includes(e.type)){
     c.strokeStyle=e.type==='surge'?ROSE:MINT;c.lineWidth=1+2*rem;c.beginPath();c.ellipse(0,-14,7+q*71,6+q*30,0,0,TAU);c.stroke();
+  }else if(e.type==='treat'){
+    c.strokeStyle=HONEY;c.lineWidth=2*rem;c.beginPath();c.ellipse(0,0,10+q*48,8+q*32,0,0,TAU);c.stroke();
+    for(let j=0;j<10;j++){const a=j*TAU/10+.15;line(c,Math.cos(a)*(8+q*22),Math.sin(a)*(6+q*18),Math.cos(a)*(14+q*42),Math.sin(a)*(10+q*32),j%2?MINT:HONEY,2);}
   }else if(['land','splash','slide'].includes(e.type)){
     for(let j=0;j<9;j++){const a=-Math.PI*(j+1)/10;const r=q*(16+28*(j%3));const px=Math.cos(a)*r,py=Math.sin(a)*r+12*q*q;line(c,px,py,px+Math.cos(a)*4,py+Math.sin(a)*3,'#a8d7d9',1.3);}
   }else if(e.type==='swipe'){
@@ -384,6 +439,9 @@ class RainRenderer {
     // Time is a monotonic seconds value; room changes reset the camera immediately.
     const t=Number.isFinite(time)?time:0;
     const reduced=!!opts.reducedMotion;
+    const touch=!!opts.touch;
+    const celebrating=!!opts.celebrating;
+    const celebrateTime=Number(opts.celebrateTime)||0;
     const delta=clamp(t-this.lastTime,0,.1);this.lastTime=t;
     const focus=game.cats[game.active]||game.cats[0];
     const target=clamp(focus.x-(W*.48),0,Math.max(0,level.width-W));
@@ -420,11 +478,39 @@ class RainRenderer {
     for(const s of game.switches||[])if(visible(s.x,14))switchLever(c,s);
     for(const b of game.crates||[])if(visible(b.x,b.w))crate(c,b);
     const cats=game.cats.slice().sort((a,b)=>(a.id===game.active)-(b.id===game.active)||a.y-b.y);
-    for(const k of cats)if(visible(k.x-55,110))drawCat(c,k,k.id,k.id===game.active,t,game.chip?.carrier===k.id,(game.risk||[]).includes(k.id),reduced);
+    for(const k of cats)if(visible(k.x-55,110))drawCat(c,k,k.id,k.id===game.active,t,game.chip?.carrier===k.id,(game.risk||[]).includes(k.id),reduced,celebrating);
+    if(visible(exit.x,exit.w))catTreat(c,exit.x+exit.w*.5,exit.y,t,!!game.gates?.bridge,game.exitCount===3&&game.chip?.carrier>=0&&!!game.gates?.bridge,celebrating,celebrateTime,reduced);
+    if(celebrating)celebrationBurst(c,exit.x+exit.w*.5,exit.y-48,celebrateTime,reduced);
     if(game.chip&&game.chip.carrier<0)chip(c,game.chip.x,game.chip.y-8);
     guide(c,game.trajectory,false);
+    if(game.isTutorial&&!game.cleared&&!celebrating){
+      const targetCat=game.tutorialStep===1||game.tutorialStep===2?game.cats[2]:game.tutorialStep===3?game.cats[0]:null;
+      const hintTag=touch
+        ?(game.tutorialStep===1?'点 Boss':game.tutorialStep===2?'点「接」':game.tutorialStep===3?'Goldie→击':'')
+        :(game.tutorialStep===1?'按 3':game.tutorialStep===2?'按 K 接招':game.tutorialStep===3?'按 1 → J':'');
+      if(targetCat&&hintTag){
+        const dy=reduced?0:Math.sin(t*6)*4;
+        const ay=targetCat.y-86+dy;
+        c.font='700 9.5px "Segoe UI","Microsoft YaHei",sans-serif';
+        const pw=Math.max(56,Math.ceil(c.measureText(hintTag).width+16));
+        panel(c,targetCat.x-pw*.5,ay-14,pw,15,'#152834ee',HONEY,3);
+        lettering(c,hintTag,targetCat.x,ay-6.5,9.5,HONEY,'center',700);
+        poly(c,[targetCat.x-4,ay+2,targetCat.x+4,ay+2,targetCat.x,ay+7],HONEY);
+      }
+    }
     if(!reduced)for(const e of game.effects||[])effect(c,e);
     c.restore();
+    if(celebrating){
+      c.save();
+      const alpha=clamp(celebrateTime*4,0,1);
+      c.globalAlpha=alpha;
+      const bannerTitle=game.isTutorial?'★ 教学通关 · 猫条到手！★':room===2?'★ 全线通关 · 终极猫条大餐！★':'★ 站台通关 · 猫条到手！★';
+      const bannerSub=game.isTutorial?'即将发车前往第一站 · 雨棚候车台':'三只猫与录音芯片全员登车';
+      panel(c,W*.5-185,58,370,56,'#0e202ce8',MINT,7);
+      lettering(c,bannerTitle,W*.5,78,18,HONEY,'center',800);
+      lettering(c,bannerSub,W*.5,100,11.5,'#c7f7e4','center',600);
+      c.restore();
+    }
     if(!reduced){
       const drift=t;
       for(let j=0;j<38;j++){

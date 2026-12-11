@@ -25,7 +25,23 @@ async function main(){
    await check(()=>{const world=window.__qaReadGame;return world.exitCount===3 && world.chip.carrier>=0 && world.holdLock<=0;});
    await press("KeyE");await p.waitForFunction(()=>document.querySelector('#modal').open&&Boolean(document.querySelector('.result-grid')));await mark("exit with three cats and chip");
   }
-  await p.locator("#start").click();await enter();
+  await p.locator("#start").click();assert.equal(await p.locator("#room-name").textContent(),"启程教学站");await enter();
+  await p.waitForFunction(()=>window.__qaReadGame?.isTutorial && !document.querySelector("#modal").open);
+  await walk(295);
+  await press("Space");await check(()=>window.__qaReadGame.tutorialStep>=1);
+  await press("Digit3");await check(()=>window.__qaReadGame.tutorialStep>=2);
+  await press("KeyK");await check(()=>window.__qaReadGame.tutorialStep>=3);
+  await press("Digit1");await press("KeyJ");await check(()=>window.__qaReadGame.gates.bridge && window.__qaReadGame.tutorialStep>=4);
+  const tutExit=await p.evaluate(()=>window.__qaReadGame.level.exit);
+  await walk(tutExit.x+tutExit.w-25);
+  await check(()=>{const world=window.__qaReadGame;return world.exitCount===3 && world.chip.carrier>=0 && world.holdLock<=0;});
+  await p.screenshot({path:path.join(output,"tutorial-treat.png"),timeout:15000});
+  await press("KeyE");
+  await p.waitForFunction(()=>document.querySelector("#room-name").textContent==="雨棚候车台" && document.querySelector("#modal").open,{timeout:8000});
+  await mark("tutorial celebration and transition into station one");
+  await enter();
+  await p.locator("#hint-top").click();assert.match(await p.locator("#modal-title").innerText(),/通关提示/);await press("Escape");
+  await p.locator("#cat1").click();await press("Digit1");assert.equal(await p.evaluate(()=>window.__qaReadGame.active),0);
   // Exercise a real failure and reset before beginning the clean run.
   await press("KeyJ");await check(()=>window.__qaReadGame.cats.some(c=>c.hp<3));
   await press("Escape");await p.locator('[data-act="reset?"]').click();await p.locator('[data-act="reset"]').click();

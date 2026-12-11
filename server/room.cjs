@@ -162,7 +162,7 @@ class Room {
         } else duel.answer(seat, m.accept, now);
       } else if (m.type === 'choose') duel.choose(seat, m.round, m.game, now);
       else if (m.type === 'move') duel.move(seat, m.round, m.move, now);
-      else if (m.type === 'cancel') duel.cancel('挑战已取消', now);
+      else if (m.type === 'cancel') duel.requestCancel(seat, now);
       else requirePlay(false, 'unknown-command', '无法识别的房间操作。');
       this.settleChange(old, now);
     }

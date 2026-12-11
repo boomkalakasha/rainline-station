@@ -24,6 +24,8 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm install --no-save --ignore-scripts --package-lock=false playwright@1.62.1
       - run: npx --no-install playwright install --with-deps chromium
+      - run: npm run test:browser
+      - run: npm run test:browser:online
       - run: npm run test:browser:checkpoint
   codeql:
     runs-on: ubuntu-latest

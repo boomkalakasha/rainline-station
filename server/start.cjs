@@ -28,7 +28,21 @@ function config(env = process.env) {
   if (!env.GAME_ORIGIN && !['127.0.0.1','localhost','::1'].includes(host)) throw Error('Set GAME_ORIGIN for a public listener.');
   const origin = exactOrigin(env.GAME_ORIGIN || ((tls ? 'https://' : 'http://') + (host === '::1' ? '[::1]' : host) + ':' + port));
   const ancestors = (env.FRAME_ANCESTORS || '').trim().split(/\s+/).filter(Boolean).map(exactOrigin);
-  return {host, port, tls, origin, ancestors};
+  let trustProxyHops = 0;
+  if (env.TRUST_PROXY_HOPS !== undefined && env.TRUST_PROXY_HOPS !== '') {
+    if (!/^[0-5]$/.test(String(env.TRUST_PROXY_HOPS).trim())) throw Error('Invalid TRUST_PROXY_HOPS.');
+    trustProxyHops = Number(env.TRUST_PROXY_HOPS);
+  }
+  return {host, port, tls, origin, ancestors, trustProxyHops};
+}
+function clientKey(req, hops) {
+  const remote = req.socket.remoteAddress || 'unknown';
+  if (!hops) return remote;
+  const raw = req.headers['x-forwarded-for'];
+  const header = Array.isArray(raw) ? raw.join(',') : (raw || '');
+  const chain = header.split(',').map(part => part.trim()).filter(Boolean);
+  chain.push(remote);
+  return chain[Math.max(0, chain.length - 1 - hops)] || remote;
 }
 function rate(limit, windowMs) {
   let start = -Infinity, count = 0;
@@ -45,6 +59,10 @@ function createRoomServer(options = {}) {
   const peers = new Set();
   const addresses = new Map();
   const maxRooms = options.maxRooms || 64;
+  const trustProxyHops = options.trustProxyHops ?? 0;
+  if (!Number.isInteger(trustProxyHops) || trustProxyHops < 0 || trustProxyHops > 5) {
+    throw Error('Invalid TRUST_PROXY_HOPS.');
+  }
   const wsServer = new WebSocketServer({noServer:true, maxPayload:4096, perMessageDeflate:false});
   const origin = () => options.origin || 'http://127.0.0.1:' + server.address().port;
   const ancestors = (options.ancestors || []).map(exactOrigin);
@@ -84,7 +102,7 @@ function createRoomServer(options = {}) {
     if (req.url !== '/rooms' || req.headers.origin !== origin()) {
       socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n'); return;
     }
-    const key = req.socket.remoteAddress;
+    const key = clientKey(req, trustProxyHops);
     const at = now();
     if (peers.size >= 3 * maxRooms + 32 || (!addresses.has(key) && addresses.size >= 2048)) {
       socket.end('HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\n\r\n'); return;

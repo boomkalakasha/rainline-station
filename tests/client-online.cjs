@@ -146,6 +146,10 @@ async function fullDuel(a,b,c,br,origin) {
   await until(()=>a.state.duel?.phase==='cancelled','decline');
   assert.equal(a.state.world.rewards.length,0);
   mark('decline keeps the co-op room and awards nothing');
+  await until(()=>!a.state.duel,'cancelled duel clears before hint and mutual cancel check');
+  await a.page.locator('#net-hint-btn').click();
+  await a.page.getByRole('heading',{name:/通关提示/}).waitFor();
+  await a.page.locator('#net-close').click();
   await invite(a,b);
   await button(b,'暗号猜拳').click();
   await hands(a,b,'石头','石头');

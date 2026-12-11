@@ -195,6 +195,7 @@ test('only the current host can direct an unclaimed AI across reservations, duel
   f.room.tick(1/60,f.now);
   assert.equal(w.sim.cats[2].mode,'brace');
   f.duelCmd(0,'cancel');
+  f.duelCmd(1,'cancel');
   ai(0,2,'wait'); // Still pending when the host disconnects.
   f.room.disconnect(f.guests[0],f.now);
   const returned=f.peer();
@@ -253,4 +254,55 @@ test('WebSocket create rejects invalid entry, accepts a validated checkpoint and
   assert.equal(view.world.results[0].time,5);
   assert.deepEqual(view.world.entryCheckpoint,checkpoint);
   legacy.close();host.close();
+});
+
+test('mid-duel cancel requires both players while invite cancel belongs only to the challenger', () => {
+  const f=fixture();
+  f.command(0,'challenge',{target:1});
+  assert.throws(()=>f.duelCmd(1,'cancel'),err=>err.code==='bad-cancel');
+  f.duelCmd(0,'cancel');
+  assert.equal(f.room.duel.phase,'cancelled');
+  f.advance(RESULT_MS);
+
+  f.challenge();
+  f.duelCmd(1,'choose',{game:'rps'});
+  f.duelCmd(0,'cancel');
+  assert.equal(f.room.duel.phase,'play');
+  assert.deepEqual(f.room.duel.view().cancelVotes,[0]);
+  assert.deepEqual(f.room.world.snapshot(f.now).frozenSeatIds,[0,1]);
+  f.duelCmd(1,'cancel');
+  assert.equal(f.room.duel.phase,'cancelled');
+  assert.deepEqual(f.room.world.snapshot(f.now).frozenSeatIds,[]);
+  assert.deepEqual(f.room.world.snapshot(f.now).rewards,[]);
+});
+
+test('TRUST_PROXY_HOPS isolates proxied clients and rejects invalid or spoofed proxy headers', async t => {
+  assert.throws(()=>config({TRUST_PROXY_HOPS:'-1'}),/TRUST_PROXY_HOPS/);
+  assert.throws(()=>config({TRUST_PROXY_HOPS:'6'}),/TRUST_PROXY_HOPS/);
+  assert.throws(()=>config({TRUST_PROXY_HOPS:'abc'}),/TRUST_PROXY_HOPS/);
+  assert.throws(()=>config({TRUST_PROXY_HOPS:' '}),/TRUST_PROXY_HOPS/);
+  assert.equal(config({TRUST_PROXY_HOPS:'2'}).trustProxyHops,2);
+
+  const app=createRoomServer({trustProxyHops:2,maxRooms:64});
+  t.after(()=>app.close());
+  app.server.listen(0,'127.0.0.1');await once(app.server,'listening');
+  const origin='http://127.0.0.1:'+app.server.address().port;
+  const openCreate=async xff=>{
+    const ws=new WebSocket(origin+'/rooms',{origin,headers:{'x-forwarded-for':xff}});
+    await once(ws,'open');
+    const msg=new Promise(resolve=>ws.once('message',buf=>resolve(JSON.parse(buf))));
+    ws.send(JSON.stringify({type:'create'}));
+    const reply=await msg;
+    ws.close();
+    return reply;
+  };
+  for(let i=0;i<18;i++){
+    const reply=await openCreate(`203.0.113.${i+1}, 198.51.100.10, 192.0.2.1`);
+    assert.equal(reply.type,'welcome');
+  }
+  const blocked=await openCreate('203.0.113.250, 198.51.100.10, 192.0.2.1');
+  assert.equal(blocked.type,'error');
+  assert.equal(blocked.code,'capacity');
+  const isolated=await openCreate('203.0.113.250, 198.51.100.20, 192.0.2.1');
+  assert.equal(isolated.type,'welcome');
 });

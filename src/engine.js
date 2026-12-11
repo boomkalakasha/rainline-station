@@ -10,8 +10,16 @@
 
   class RainGame {
     constructor(roomIndex=0,onEvent=()=>{}) {
-      this.roomIndex=clamp(Math.trunc(Number(roomIndex)||0),0,window.RainLevels.length-1);
-      this.level=window.RainLevels[this.roomIndex];
+      const rawIndex=Math.trunc(Number(roomIndex)||0);
+      if(rawIndex===-1&&window.RainTutorial){
+        this.roomIndex=-1;
+        this.level=window.RainTutorial;
+        this.isTutorial=true;
+      }else{
+        this.roomIndex=clamp(rawIndex,0,window.RainLevels.length-1);
+        this.level=window.RainLevels[this.roomIndex];
+        this.isTutorial=false;
+      }
       this.onEvent=onEvent;
       this.trainBonus=0;
       this.reset(false);
@@ -27,7 +35,7 @@
       this.effects=[];this.gates={bridge:false};
       this.platforms=l.platforms.filter(p=>!p.gate);
       this.cats=l.spawns.map(([x,y,face],id)=>({
-        id,name:TITLES[id],x,y,face,vx:0,vy:0,hp:3,mode:(this.roomIndex===0&&id===2)||this.roomIndex===2?'wait':'follow',
+        id,name:TITLES[id],x,y,face,vx:0,vy:0,hp:3,mode:(this.roomIndex<=0&&id===2)||this.roomIndex===2?'wait':'follow',
         grounded:true,state:'idle',invuln:0,attackTime:0,charge:0,charging:false,cooldown:0,
         stun:0,flight:0,slide:0,dash:0,dashCooldown:0,returnGrace:0,hang:null,coyote:.10,jumpBuffer:0,safe:{x,y},naturalDown:false,
         reviveProgress:0,explicitFollow:false
@@ -40,8 +48,36 @@
       this.exitCount=0;this.firstTrain=this.roomIndex===2;this.trainLeft=this.roomIndex===2?l.firstTrainSeconds+this.trainBonus:0;
       this.reservation=false;this.route='';this.lastHint=-20;this.holdLock=0;this.reviveTarget=-1;
       this.goalText=l.objective;this.prompt='';this.trajectory=[];this.risk=[];this.previous={};this.failTime=0;
+      this.tutorialStep=0;this.tutFlags={moved:false,jumped:false,switchedBoss:false,bracedBoss:false};
       this._hud();
-      if(announce)this._note('已回到本房检查点。');
+      if(announce)this._note(this.isTutorial?'已回到教学站起点。':'已回到本房检查点。');
+    }
+    _syncTutorial(){
+      if(!this.isTutorial)return;
+      const prev=this.tutorialStep;
+      if(this.active===2)this.tutFlags.switchedBoss=true;
+      if(this.cats[2].mode==='brace'&&this.cats[2].face===-1)this.tutFlags.bracedBoss=true;
+      let next=0;
+      if(this.cleared)next=5;
+      else if(this.gates.bridge)next=4;
+      else if(this.cats[2].mode==='brace'&&this.cats[2].face===-1)next=3;
+      else if(this.active===2||(this.tutFlags.moved&&this.tutFlags.jumped&&this.tutFlags.switchedBoss))next=2;
+      else if(this.tutFlags.moved&&this.tutFlags.jumped)next=1;
+      if(next!==prev){
+        this.tutorialStep=next;
+        if(next>prev&&next<4){
+          this._sfx('step');
+          const notes=[
+            '',
+            '热身完成！现在按 3 切换到 Boss。',
+            '很好！确认 Boss 面向左后，按 K 进入接招姿态。',
+            '接招就位！按 1 切回 Goldie，面对 Boss 按 J 送它过桥！'
+          ];
+          if(notes[next])this._note(notes[next]);
+        }else if(next===4&&prev<4){
+          this._sfx('step');
+        }
+      }
     }
     _note(text) { this.onEvent('notice',text); }
     _sfx(sound) { this.onEvent('sound',sound); }
@@ -64,7 +100,7 @@
         if(!Number.isInteger(id)||id<0||id>2||id===this.active)return false;
         if(c.charging)this._cancelCharge(c);
         if(c.mode==='follow'&&!c.explicitFollow)c.mode='wait';
-        this.active=id;this._sfx('switch');this._hud();return true;
+        this.active=id;this._sfx('switch');this._syncTutorial();this._hud();return true;
       }
       if(name==='regroup') {
         for(const a of this.cats)if(a.hp>0){a.mode='follow';a.explicitFollow=true;}
@@ -77,16 +113,16 @@
           if(!c.grounded||c.stun>0||c.flight>0){this._note('落地站稳后才能接招。');return false;}
           c.face=arg==='braceLeft'?-1:1;c.mode='brace';c.vx=0;this._cancelCharge(c);
         }else{c.mode=arg;c.explicitFollow=arg==='follow';}
-        this._sfx('order');this._hud();return true;
+        this._sfx('order');this._syncTutorial();this._hud();return true;
       }
       if(name==='brace') {
-        if(c.mode==='brace'){c.mode='wait';this._sfx('order');this._hud();return true;}
+        if(c.mode==='brace'){c.mode='wait';this._sfx('order');this._syncTutorial();this._hud();return true;}
         return this.action('command',c.face>0?'braceRight':'braceLeft');
       }
       if(name==='jump') {
         if(c.hang){this._climb(c);return true;}
         if(c.mode==='brace'||c.stun>0)return false;
-        c.jumpBuffer=.13;
+        c.jumpBuffer=.13;if(this.isTutorial)this.tutFlags.jumped=true;this._syncTutorial();
         return true;
       }
       if(name==='dash') {
@@ -163,8 +199,10 @@
         this._hud();
         if(this.exitCount!==3){this._note('出口需要三只猫到齐。切换或指挥落后的同伴跟随。');return false;}
         if(this.chip.carrier<0){this._note('芯片留在路上，找到发光的芯片后按 E。');return false;}
-        this.cleared=true;this._sfx('clear');
-        this.onEvent('clear',{time:this.time,damage:this.damage,rescues:this.rescues,firstTrain:this.roomIndex===2&&this.firstTrain,route:this.route,reservation:this.reservation});
+        const exitMid=this.level.exit.x+this.level.exit.w*.5;
+        this._fx('treat',exitMid,this.level.exit.y-36,-1,1,1.4);
+        this.cleared=true;this._syncTutorial();this._sfx('celebrate');
+        this.onEvent('clear',{time:this.time,damage:this.damage,rescues:this.rescues,firstTrain:this.roomIndex===2&&this.firstTrain,route:this.route,reservation:this.reservation,tutorial:this.isTutorial});
         return true;
       }
       const ladder=this._stair(c);
@@ -342,6 +380,10 @@
       }
       if(c.y>this.level.height+46)this._fall(c);
       c.state=c.hp===0?'down':c.hang?'hang':c.stun>0?'hurt':c.attackTime>0||c.charging?'attack':c.mode==='brace'&&c.grounded?'brace':!c.grounded?'jump':Math.abs(c.vx)>16?'run':'idle';
+      if(this.isTutorial&&controlled){
+        if(Math.abs(c.vx)>20||held.left||held.right)this.tutFlags.moved=true;
+        if(!c.grounded&&c.vy<-100)this.tutFlags.jumped=true;
+      }
       if(oldX!==c.x&&this.level.reservation&&!this.reservation&&this.chip.carrier===c.id&&c.stun>0&&oldX<this.level.reservation.x&&c.x>=this.level.reservation.x){
         this.reservation=true;this._sfx('gate');this._note('芯片擦线检票！末班车将额外停靠 9 秒。');
       }
@@ -361,7 +403,7 @@
         b.x=clamp(b.x+b.vx*dt,b.w/2,this.level.width-b.w/2);b.vx*=Math.exp(-dt*2.55);
         // The two emergency loads ride captive rails so a box cannot be lost.
         if(this.roomIndex===2)b.x=b.home<700?clamp(b.x,393,555):clamp(b.x,885,1064);
-        if(this.roomIndex===0)b.x=clamp(b.x,25,390);
+        if(this.roomIndex<=0)b.x=clamp(b.x,25,390);
         if(Math.abs(b.vx)<1)b.vx=0;
       }
       for(const h of this.hazards)if(h.active)for(const c of this.cats){
@@ -371,7 +413,7 @@
         p.pressed=(p.auxiliary?this.crates:this.cats.filter(c=>!c.parked&&c.hp>0&&c.grounded)).some(o=>o.x>=p.x&&o.x<=p.x+p.w&&Math.abs(o.y-p.y)<9);
       }
       if(!this.gates.bridge){
-        if(this.roomIndex===0&&this.plates[0].pressed){this.route='signal';this._open('信号踏板接通！断桥已落下，全员可以通过。');}
+        if(this.roomIndex<=0&&this.plates[0]?.pressed){this.route='signal';this._open(this.isTutorial?'教学桥已落下！带齐三只猫去领右侧通关猫条。':'信号踏板接通！断桥已落下，全员可以通过。');}
         if(this.roomIndex===2){
           const [l,r,al,ar]=this.plates;
           if((l.pressed||al.pressed)&&(r.pressed||ar.pressed)){
@@ -402,6 +444,7 @@
         if(this.trainLeft===0&&this.firstTrain){this.firstTrain=false;this._note('首班已离站。下一班等你们到齐，配重轨和登车桥继续工作。');this._sfx('depart');}
       }
       this.effects.forEach(e=>e.life-=dt);this.effects=this.effects.filter(e=>e.life>0);
+      this._syncTutorial();
       if(this.cats.every(c=>c.hp===0)){
         this.failTime+=dt;
         if(this.failTime>.8){const lost=this.damage;this.reset(false);this.onEvent('wipe',{damage:lost});this._note('全队休整，已返回入房检查点。');}
@@ -428,11 +471,22 @@
       else if(this._catchable(c))this.prompt='E 伸爪拉上同伴';
       else if(c.hang)this.prompt='空格 攀上白檐 · ↓ 松爪';
       else if(!this.gates.bridge&&this.switches.some(s=>near(c,s,61,38)))this.prompt='E 拉动手闸';
-      else if(this._onExit(c))this.prompt=this.exitCount===3&&this.gates.bridge?'E 插入芯片 · 全员出发':'全员集合 '+this.exitCount+'/3';
+      else if(this._onExit(c))this.prompt=this.exitCount===3&&this.gates.bridge?(this.isTutorial?'E 领通关猫条 · 正式启程':'E 领通关猫条 · 全员出发'):'全员集合 '+this.exitCount+'/3';
       else if(this._stair(c))this.prompt='E 攀梯';
       else if(c.mode==='brace')this.prompt='接招就绪 · K 解除';
       else if(this.chip.carrier===c.id&&this.cats.some(o=>o!==c&&!o.parked&&o.hp>0&&o.grounded&&near(c,o,68,32)))this.prompt='E 将芯片交给同伴';
       if(this.roomIndex===2&&!this.gates.bridge&&c.y>460)this.goalText='将下层两只配重推上黄铜轨，或从梯子返回双月台。';
+      if(this.isTutorial){
+        const goals=[
+          '步骤 1/5：用 ← → 移动并按 空格 跳一下热身',
+          '步骤 2/5：按 3 切换到戴红耳机的 Boss',
+          '步骤 3/5：面朝左侧按 K，让 Boss 站稳准备接招',
+          '步骤 4/5：按 1 切回 Goldie，站到 Boss 左侧按 J 送它过桥',
+          '步骤 5/5：带齐三只猫与芯片，到右侧出口按 E 领通关猫条',
+          '教学完成！猫条到手，准备进入正式站台'
+        ];
+        this.goalText=goals[this.tutorialStep]||this.level.objective;
+      }
       this.trajectory=[];this.risk=[];
       for(const o of this.cats){
         if(!this._inRange(c,o))continue;

@@ -17,14 +17,21 @@
  function play(name){
    switch(name){
     case 'clear':case 'win':[294,370,440,587].forEach((f,i)=>tone(f,.27,'triangle',.24,i*.09));break;
+    case 'celebrate':case 'treat':[392,493.88,587.33,783.99,987.77].forEach((f,i)=>tone(f,.26,'triangle',.22,i*.075));break;
+    case 'step':tone(440,.10,'sine',.14,0,660);tone(660,.14,'triangle',.16,.07,880);break;
     case 'switch':case 'click':tone(560,.095,'sine',.11,0,830);break;
+    case 'order':tone(420,.09,'triangle',.13,0,540);break;
     case 'damage':case 'hurt':case 'fall':tone(130,.24,'sawtooth',.12,0,49);break;
     case 'brace':tone(340,.12,'triangle',.23,0,510);break;
     case 'jump':tone(200,.14,'sine',.18,0,400);break;
+    case 'land':tone(150,.08,'sine',.11,0,90);break;
+    case 'grab':tone(290,.12,'triangle',.18,0,460);break;
+    case 'chip':tone(523,.12,'sine',.17,0,784);tone(784,.15,'triangle',.15,.08);break;
+    case 'depart':tone(185,.32,'triangle',.20,0,277);tone(277,.28,'sine',.14,.12,370);break;
     case 'launch':case 'relay':tone(225,.27,'triangle',.25,0,850);break;
     case 'rescue':case 'revive':tone(330,.18);tone(660,.27,'sine',.23,.14);break;
     case 'gate':case 'lever':tone(294,.16);tone(440,.24,'triangle',.21,.10);break;
-    case 'attack':case 'hit':case 'slide':case 'wave':tone(200,.12,'triangle',.22,0,57);break;
+    case 'attack':case 'hit':case 'slide':case 'swipe':case 'pulse':case 'wave':tone(200,.12,'triangle',.22,0,57);break;
     default:tone(370,.09,'sine',.10);
    }
  }

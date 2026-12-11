@@ -12,9 +12,9 @@ The last cable car is leaving. Guide Goldie, Bailey and Boss through three rainy
 
 ## Cross your first bridge
 
-1. Choose **Play online** above, or download the complete HTML and open it in desktop Chrome or Edge. The offline file includes all three stations, artwork and sound.
-2. Click **开始行动** (start), then **进入站台** (enter the platform). Press **3** to switch to Boss, the cat with headphones. Boss already faces Goldie. Tap **K** to brace.
-3. Press **1** to switch back to Goldie, then tap **J**. Boss lands on the brass plate across the gap and lowers the bridge. Get the whole crew and the chip to the ticket gate.
+1. Choose **Play online** above, or download the complete HTML and open it in desktop Chrome or Edge. The offline file includes the warm-up tutorial, all three stations, artwork and sound.
+2. Click **开始行动** (start): first-time players enter **启程教学站** (a guided five-step tutorial that can be skipped anytime) and grab the glowing **通关猫条** (cat treat) at the exit; tap **提示** in any stage for step-by-step clear hints.
+3. At the first station, press **3** to switch to Boss, tap **K** to brace facing Goldie, press **1** to switch back to Goldie, then tap **J** to launch Boss onto the brass plate and lower the bridge. Bring all three cats and the chip to the exit and press **E** to claim the cat treat.
 
 ![Goldie launches Boss from the left ledge toward the bridge plate at Rain Dock](docs/game/station-relay.png)
 
@@ -27,13 +27,13 @@ The last cable car is leaving. Guide Goldie, Bailey and Boss through three rainy
 | Interact or rescue | E to use levers, hand over the chip or board. Hold E beside a fallen teammate to revive them |
 | Solo orders and pause | Hold Tab to order a cat to follow, stay or brace. Esc pauses and opens hints |
 
-Touch controls use a landscape layout. In solo play, tap a portrait to switch cats or hold it to give orders. If you miss the first car, you can catch the next one.
+Touch controls adapt to both portrait and landscape screens with a floating left virtual joystick, an ergonomic right thumb-arc button cluster, long-press context-menu protection during play (keeping input paste working), and automatic fullscreen with a top-right toggle on standalone mobile browsers. In solo play, tap a portrait to switch cats or hold it to give orders. If you miss the first car, you can catch the next one.
 
 ## Private rooms
 
 Start the room service below and open its game page. Choose **好友房间** (friends), pick a starting checkpoint, create a room and send your friends **the same game URL and the seven-character invitation code**. Each guest takes a cat at a safe foothold. Two players share the journey with one AI partner. With three players, each controls one cat. **Only the room host can give orders to an unclaimed AI cat.**
 
-Choose **队伍 / 挑战** (team / challenge) to invite another human. They have 20 seconds to accept or decline. The challenged player chooses the opening game, then the previous loser chooses the next. In rock-paper-scissors, each side secretly locks a hand. On the 9×9 board, connect five stones horizontally, vertically or diagonally. A draw replays the same game. The first to win two rounds takes the match. Both contestants and their chip stay in the cooperative world while the third player moves or watches.
+Choose **队伍 / 挑战** (team / challenge) to invite another human. They have 20 seconds to accept or decline. The challenged player chooses the opening game, then the previous loser chooses the next. In rock-paper-scissors, each side secretly locks a hand. On the 9×9 board, connect five stones horizontally, vertically or diagonally. A draw replays the same game. The first to win two rounds takes the match. Both contestants and their chip stay in the cooperative world while the third player moves or watches; cancelling a duel once started requires both contestants to agree and grants no reward.
 
 ![Goldie and Bailey’s first round of five-in-a-row, after six alternating placements on the nine-by-nine board](docs/game/duel-board.png)
 
@@ -57,11 +57,11 @@ Before upgrading, export each solo slot you want to keep from **设置与存档*
 <!-- icarus-release-fact: dynamic -->
 [Latest GitHub Release](https://github.com/boomkalakasha/rainline-station/releases/latest) · [Complete release history](https://github.com/boomkalakasha/rainline-station/releases)
 
-| v1.2.1 artifact | What to do with it |
+| v1.3.0 artifact | What to do with it |
 | --- | --- |
-| [Source and prebuilt game ZIP](https://github.com/boomkalakasha/rainline-station/releases/download/v1.2.1/Rainline-Station-v1.2.1.zip) | Extract and open `index.html` for solo play, or start rooms with Node.js |
-| [Linux amd64 room image tar](https://github.com/boomkalakasha/rainline-station/releases/download/v1.2.1/Rainline-Rooms-v1.2.1-linux-amd64.tar) | Load the prebuilt multiplayer container |
-| [SHA-256 checksums](https://github.com/boomkalakasha/rainline-station/releases/download/v1.2.1/SHA256SUMS.txt) | Compare a download with `sha256sum filename` or PowerShell’s `Get-FileHash filename` |
+| [Source and prebuilt game ZIP](https://github.com/boomkalakasha/rainline-station/releases/download/v1.3.0/Rainline-Station-v1.3.0.zip) | Extract and open `index.html` for solo play, or start rooms with Node.js |
+| [Linux amd64 room image tar](https://github.com/boomkalakasha/rainline-station/releases/download/v1.3.0/Rainline-Rooms-v1.3.0-linux-amd64.tar) | Load the prebuilt multiplayer container |
+| [SHA-256 checksums](https://github.com/boomkalakasha/rainline-station/releases/download/v1.3.0/SHA256SUMS.txt) | Compare a download with `sha256sum filename` or PowerShell’s `Get-FileHash filename` |
 
 **Run with Node.js.** Use Node.js 20 or newer and run these commands from the extracted folder containing `package.json`.
 
@@ -76,11 +76,11 @@ Open the [local room service](http://127.0.0.1:18982/) in two tabs to try creati
 **Run with Docker.** On Linux amd64 or a compatible Docker installation, use:
 
 ```sh
-docker load -i Rainline-Rooms-v1.2.1-linux-amd64.tar
-docker run --rm -p 127.0.0.1:18982:18742 -e GAME_ORIGIN=http://127.0.0.1:18982 rainline-rooms:1.2.1
+docker load -i Rainline-Rooms-v1.3.0-linux-amd64.tar
+docker run --rm -p 127.0.0.1:18982:18742 -e GAME_ORIGIN=http://127.0.0.1:18982 rainline-rooms:1.3.0
 ```
 
-To build that image locally, run `docker build -t rainline-rooms:1.2.1 .`. The container listens on port 18742, mapped to 18982 in this example. For multiple devices, share a reachable game URL and set `GAME_ORIGIN` to the exact browser origin. The game page and the `/rooms` WebSocket use that origin. HTTPS games use WSS. For TLS directly in the service, set both `TLS_CERT` and `TLS_KEY`. Serving only `index.html` and `sw.js` from the same static directory supports solo play. Multiplayer needs the room service.
+To build that image locally, run `docker build -t rainline-rooms:1.3.0 .`. The container listens on port 18742, mapped to 18982 in this example. For multiple devices, share a reachable game URL and set `GAME_ORIGIN` to the exact browser origin. When running behind reverse proxies, set `TRUST_PROXY_HOPS` (`0` by default, valid `0–5`) to keep per-client rate limits isolated. The game page and the `/rooms` WebSocket use that origin. HTTPS games use WSS. For TLS directly in the service, set both `TLS_CERT` and `TLS_KEY`. Serving only `index.html` and `sw.js` from the same static directory supports solo play. Multiplayer needs the room service.
 
 ## Development and feedback
 
